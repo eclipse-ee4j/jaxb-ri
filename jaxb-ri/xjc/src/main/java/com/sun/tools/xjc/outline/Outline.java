@@ -11,10 +11,12 @@
 package com.sun.tools.xjc.outline;
 
 import java.util.Collection;
+import java.util.Set;
 
 import com.sun.codemodel.JClass;
 import com.sun.codemodel.JClassContainer;
 import com.sun.codemodel.JCodeModel;
+import com.sun.codemodel.JDefinedClass;
 import com.sun.codemodel.JPackage;
 import com.sun.codemodel.JType;
 import com.sun.tools.xjc.ErrorReceiver;
@@ -87,6 +89,11 @@ public interface Outline {
 
     /** Gets all package-wise contexts at once. */
     Iterable<? extends PackageOutline> getAllPackageContexts();
+
+    /** Gets all generated adapters at once. */
+    default Set<JDefinedClass> getAllGeneratedAdapters() {
+        return Set.of();
+    }
    
     /**
      * Gets a reference to

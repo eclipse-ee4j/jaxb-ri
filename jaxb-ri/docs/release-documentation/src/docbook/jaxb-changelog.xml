@@ -121,6 +121,9 @@
                     <listitem><para>
                         <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/fc15d29e9f788c36001b308cf69ec4b41bac9cd2">Commit</link>: Avoid class initialization when unmarshalling <code>java.lang.Class</code> values
                     </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1440">#1440</link>: mark-generated does not work on generated <code>XmlAdapter</code>
+                    </para></listitem>
                 </itemizedlist>
             </para></listitem>
             <listitem><para>Security improvements:

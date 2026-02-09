@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatter;
 import com.sun.codemodel.JAnnotatable;
 import com.sun.codemodel.JAnnotationUse;
 import com.sun.codemodel.JClass;
+import com.sun.codemodel.JDefinedClass;
 import com.sun.codemodel.JFieldVar;
 import com.sun.codemodel.JMethod;
 import com.sun.tools.xjc.BadCommandLineException;
@@ -83,6 +84,9 @@ public class PluginImpl extends Plugin {
         for (PackageOutline po : model.getAllPackageContexts()) {
             augument(po);
         }
+        for (JDefinedClass co : model.getAllGeneratedAdapters()) {
+            augument(co);
+        }
         return true;
     }
 
@@ -91,13 +95,21 @@ public class PluginImpl extends Plugin {
     }
 
     /**
-     * Adds "@Generated" to the classes, methods, and fields.
+     * Adds "@Generated" to the ClassOutline<br>
+     * Delegates to {@link #augument(JDefinedClass)}
      */
     private void augument(ClassOutline co) {
-        annotate(co.implClass);
-        for (JMethod m : co.implClass.methods())
+        augument(co.implClass);
+    }
+
+    /**
+     * Adds "@Generated" to the classes, methods, and fields.
+     */
+    private void augument(JDefinedClass c) {
+        annotate(c);
+        for (JMethod m : c.methods())
             annotate(m);
-        for (JFieldVar f : co.implClass.fields().values())
+        for (JFieldVar f : c.fields().values())
             annotate(f);
     }
 
@@ -110,7 +122,7 @@ public class PluginImpl extends Plugin {
                 .param("value",Driver.class.getName())
                 .param("comments", "JAXB RI v" + Options.getBuildID());
         if (!noDate) {
-                au.param("date", getISO8601Date());
+            au.param("date", getISO8601Date());
         }
     }
 
