@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2013, 2022 Oracle and/or its affiliates. All rights reserved.
- * Copyright (c) 2025 Contributors to the Eclipse Foundation. All rights reserved.
+ * Copyright (c) 2025, 2026 Contributors to the Eclipse Foundation. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Distribution License v. 1.0, which is available at
@@ -16,6 +16,9 @@ import org.glassfish.jaxb.core.v2.Messages;
 import java.lang.ref.SoftReference;
 import java.security.AccessController;
 import java.security.PrivilegedAction;
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.xml.XMLConstants;
@@ -41,8 +44,8 @@ import org.xml.sax.SAXNotSupportedException;
 public class XmlFactory {
 
     private static final Logger LOGGER = Logger.getLogger(XmlFactory.class.getName());
-    private static volatile SoftReference<TransformerFactory> tfCacheSecure;
-    private static volatile SoftReference<TransformerFactory> tfCacheInsecure;
+    private static volatile Map<ClassLoader, SoftReference<TransformerFactory>> tfCacheSecure = Collections.synchronizedMap( new WeakHashMap<>() );
+    private static volatile Map<ClassLoader, SoftReference<TransformerFactory>> tfCacheInsecure = Collections.synchronizedMap( new WeakHashMap<>() );
 
     /**
      * If true XML security features when parsing XML documents will be disabled.
@@ -159,15 +162,13 @@ public class XmlFactory {
         if (!useCache) {
             return _createTransformerFactory(disableSecureProcessing);
         }
-        SoftReference<TransformerFactory> ref = disableSecureProcessing ? tfCacheInsecure : tfCacheSecure;
+        Map<ClassLoader, SoftReference<TransformerFactory>> cache = isXMLSecurityDisabled(disableSecureProcessing) ? tfCacheInsecure : tfCacheSecure;
+        ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+        SoftReference<TransformerFactory> ref = cache.get(contextClassLoader);
         TransformerFactory tf = ref != null ? ref.get() : null;
         if (tf == null) {
             tf = _createTransformerFactory(disableSecureProcessing);
-            if (disableSecureProcessing) {
-                tfCacheInsecure = new SoftReference<>(tf);
-            } else {
-                tfCacheSecure = new SoftReference<>(tf);
-            }
+            cache.put(contextClassLoader, new SoftReference<>(tf));
         }
         return tf;
     }
