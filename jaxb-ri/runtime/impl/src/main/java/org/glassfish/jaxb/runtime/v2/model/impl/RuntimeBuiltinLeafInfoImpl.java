@@ -622,70 +622,83 @@ public abstract class RuntimeBuiltinLeafInfoImpl<T> extends BuiltinLeafInfoImpl<
                             continue;
                         }
 
-                        switch(format.charAt(fidx++)) {
-                        case 'Y':
-                            printNumber(buf,value.getEonAndYear(), 4);
-                            break;
-                        case 'M':
-                            printNumber(buf,value.getMonth(),2);
-                            break;
-                        case 'D':
-                            printNumber(buf,value.getDay(),2);
-                            break;
-                        case 'h':
-                            printNumber(buf,value.getHour(),2);
-                            break;
-                        case 'm':
-                            printNumber(buf,value.getMinute(),2);
-                            break;
-                        case 's':
-                            printNumber(buf,value.getSecond(),2);
-                    if (value.getFractionalSecond() != null) {
-                        String frac = value.getFractionalSecond().toPlainString();
-                        //skip leading zero.
-                        buf.append(frac.substring(1));
-                    }
-                            break;
-                        case 'z':
-                    int offset = value.getTimezone();
-                            if(offset == 0) {
-                        buf.append('Z');
-                    } else if (offset != DatatypeConstants.FIELD_UNDEFINED) {
-                        if(offset<0) {
-                        buf.append('-');
-                        offset *= -1;
-                        } else {
-                        buf.append('+');
-                        }
-                        printNumber(buf,offset/60,2);
-                                buf.append(':');
-                                printNumber(buf,offset%60,2);
+                            switch (format.charAt(fidx++)) {
+                                case 'Y':
+                                    printYear(buf, value.getEonAndYear());
+                                    break;
+                                case 'M':
+                                    printNumber(buf, value.getMonth(), 2);
+                                    break;
+                                case 'D':
+                                    printNumber(buf, value.getDay(), 2);
+                                    break;
+                                case 'h':
+                                    printNumber(buf, value.getHour(), 2);
+                                    break;
+                                case 'm':
+                                    printNumber(buf, value.getMinute(), 2);
+                                    break;
+                                case 's':
+                                    printNumber(buf, value.getSecond(), 2);
+                                    if (value.getFractionalSecond() != null) {
+                                        String frac = value.getFractionalSecond().toPlainString();
+                                        //skip leading zero.
+                                        buf.append(frac.substring(1));
+                                    }
+                                    break;
+                                case 'z':
+                                    int offset = value.getTimezone();
+                                    if (offset == 0) {
+                                        buf.append('Z');
+                                    } else if (offset != DatatypeConstants.FIELD_UNDEFINED) {
+                                        if (offset < 0) {
+                                            buf.append('-');
+                                            offset *= -1;
+                                        } else {
+                                            buf.append('+');
+                                        }
+                                        printNumber(buf, offset / 60, 2);
+                                        buf.append(':');
+                                        printNumber(buf, offset % 60, 2);
+                                    }
+                                    break;
+                                default:
+                                    throw new InternalError();  // impossible
                             }
-                            break;
-                        default:
-                            throw new InternalError();  // impossible
                         }
+
+                        return buf.toString();
                     }
 
-                    return buf.toString();
-                }
-                private void printNumber( StringBuilder out, BigInteger number, int nDigits) {
-                    String s = number.toString();
-                    for( int i=s.length(); i<nDigits; i++ )
-                        out.append('0');
-                    out.append(s);
-                }
-                private void printNumber( StringBuilder out, int number, int nDigits ) {
-                    String s = String.valueOf(number);
-                    for( int i=s.length(); i<nDigits; i++ )
-                        out.append('0');
-                    out.append(s);
-                }
-                @Override
-                public QName getTypeName(XMLGregorianCalendar cal) {
-                    return cal.getXMLSchemaType();
-                }
-            });
+                    /**
+                     * Prints the year with at least four digits, the minus sign of a negative
+                     * year coming before the padding zeros, as in {@code -0001}.
+                     */
+                    private void printYear(StringBuilder out, BigInteger year) {
+                        if (year.signum() < 0) {
+                            out.append('-');
+                            year = year.negate();
+                        }
+                        printNumber(out, year, 4);
+                    }
+
+                    private void printNumber(StringBuilder out, BigInteger number, int nDigits) {
+                        String s = number.toString();
+                        out.append("0".repeat(Math.max(0, nDigits - s.length())));
+                        out.append(s);
+                    }
+
+                    private void printNumber(StringBuilder out, int number, int nDigits) {
+                        String s = String.valueOf(number);
+                        out.append("0".repeat(Math.max(0, nDigits - s.length())));
+                        out.append(s);
+                    }
+
+                    @Override
+                    public QName getTypeName(XMLGregorianCalendar cal) {
+                        return cal.getXMLSchemaType();
+                    }
+                });
 
         ArrayList<RuntimeBuiltinLeafInfoImpl<?>> primaryList = new ArrayList<>();
 
