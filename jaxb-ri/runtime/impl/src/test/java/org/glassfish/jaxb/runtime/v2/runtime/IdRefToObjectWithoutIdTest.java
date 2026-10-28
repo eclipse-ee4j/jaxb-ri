@@ -25,11 +25,12 @@ import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlID;
 import jakarta.xml.bind.annotation.XmlIDREF;
 import jakarta.xml.bind.annotation.XmlRootElement;
-import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Marshalling an IDREF to an object whose ID is null reports a validation event
@@ -81,7 +82,7 @@ public class IdRefToObjectWithoutIdTest {
 
         assertEquals(1, events.size());
         assertEquals(ValidationEvent.ERROR, events.get(0).getSeverity());
-        assertTrue(events.get(0).getMessage().contains("doesn't have an ID"), events.get(0).getMessage());
+        assertTrue(events.get(0).getMessage(), events.get(0).getMessage().contains("doesn't have an ID"));
     }
 
     @Test
@@ -94,7 +95,7 @@ public class IdRefToObjectWithoutIdTest {
         List<ValidationEvent> events = marshalCollectingEvents(root);
 
         assertEquals(1, events.size());
-        assertTrue(events.get(0).getMessage().contains("doesn't have an ID"), events.get(0).getMessage());
+        assertTrue(events.get(0).getMessage(), events.get(0).getMessage().contains("doesn't have an ID"));
     }
 
     @Test
