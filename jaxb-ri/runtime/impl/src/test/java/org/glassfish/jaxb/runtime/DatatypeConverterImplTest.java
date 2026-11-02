@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 2023 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -53,5 +54,27 @@ public class DatatypeConverterImplTest {
         Assert.assertTrue(DatatypeConverterImpl._parseBoolean(" true"));
         Assert.assertTrue(DatatypeConverterImpl._parseBoolean("true "));
         Assert.assertTrue(DatatypeConverterImpl._parseBoolean(" true "));
+    }
+
+    @Test
+    @SuppressWarnings({"deprecation"})
+    public void testParseIntOutOfRange() {
+        Assert.assertEquals(Integer.MAX_VALUE, DatatypeConverterImpl._parseInt("2147483647"));
+        Assert.assertEquals(Integer.MAX_VALUE, DatatypeConverterImpl._parseInt(" +2147483647 "));
+        Assert.assertEquals(Integer.MIN_VALUE, DatatypeConverterImpl._parseInt("-2147483648"));
+        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("2147483648"));
+        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("-2147483649"));
+        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("4294967295"));
+        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("99999999999999999999"));
+
+        Assert.assertEquals(Short.MAX_VALUE, DatatypeConverterImpl._parseShort("32767"));
+        Assert.assertEquals(Short.MIN_VALUE, DatatypeConverterImpl._parseShort("-32768"));
+        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseShort("32768"));
+        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseShort("65535"));
+
+        Assert.assertEquals(Byte.MAX_VALUE, DatatypeConverterImpl._parseByte("127"));
+        Assert.assertEquals(Byte.MIN_VALUE, DatatypeConverterImpl._parseByte("-128"));
+        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("128"));
+        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("256"));
     }
 }
