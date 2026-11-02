@@ -233,18 +233,23 @@ public abstract class RuntimeBuiltinLeafInfoImpl<T> extends BuiltinLeafInfoImpl<
                 secondary bindings
             */
         secondaryList.add(
-            new StringImpl<Character>(Character.class, createXS("unsignedShort")) {
-                @Override
-                @SuppressWarnings({"deprecation"})
-                public Character parse(CharSequence text) {
-                    // TODO.checkSpec("default mapping for char is not defined yet");
-                    return (char) DatatypeConverterImpl._parseInt(text);
-                }
-                @Override
-                public String print(Character v) {
-                    return Integer.toString(v);
-                }
-            });
+                new StringImpl<>(Character.class, createXS("unsignedShort")) {
+                    @Override
+                    @SuppressWarnings({"deprecation"})
+                    public Character parse(CharSequence text) {
+                        // TODO.checkSpec("default mapping for char is not defined yet");
+                        int v = DatatypeConverterImpl._parseInt(text);
+                        if (v < Character.MIN_VALUE || v > Character.MAX_VALUE) {
+                            throw new NumberFormatException("Value out of range: " + text);
+                        }
+                        return (char) v;
+                    }
+
+                    @Override
+                    public String print(Character v) {
+                        return Integer.toString(v);
+                    }
+                });
         secondaryList.add(
             new StringImpl<Calendar>(Calendar.class, DatatypeConstants.DATETIME) {
                 @Override
@@ -542,7 +547,7 @@ public abstract class RuntimeBuiltinLeafInfoImpl<T> extends BuiltinLeafInfoImpl<
                         ByteArrayOutputStreamEx baos = new ByteArrayOutputStreamEx();
                         Transformer tr = xs.getIdentityTransformer();
                         String defaultEncoding = tr.getOutputProperty(OutputKeys.ENCODING);
-                        tr.setOutputProperty(OutputKeys.ENCODING, charset);                        
+                        tr.setOutputProperty(OutputKeys.ENCODING, charset);
                         tr.transform(v, new StreamResult(new OutputStreamWriter(baos,charset)));
                         tr.setOutputProperty(OutputKeys.ENCODING, defaultEncoding);
                         baos.set(bd,"application/xml; charset="+charset);
