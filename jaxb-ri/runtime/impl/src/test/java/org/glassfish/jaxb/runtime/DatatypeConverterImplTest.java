@@ -11,32 +11,38 @@
 
 package org.glassfish.jaxb.runtime;
 
+import java.math.BigDecimal;
+
 import org.junit.Assert;
 import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 
 public class DatatypeConverterImplTest {
 
     @Test
     @SuppressWarnings({"deprecation"})
     public void testParseBoolean() {
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean(null));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean(""));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("11"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("1A"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("non"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("fals"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("falses"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("false s"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("falst"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("tru"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("trux"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("truu"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("truxx"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("truth"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("truelle"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("truec"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("true c"));
-        Assert.assertNull(DatatypeConverterImpl._parseBoolean("oui"));
+        assertNull(DatatypeConverterImpl._parseBoolean(null));
+        assertNull(DatatypeConverterImpl._parseBoolean(""));
+        assertNull(DatatypeConverterImpl._parseBoolean("11"));
+        assertNull(DatatypeConverterImpl._parseBoolean("1A"));
+        assertNull(DatatypeConverterImpl._parseBoolean("non"));
+        assertNull(DatatypeConverterImpl._parseBoolean("fals"));
+        assertNull(DatatypeConverterImpl._parseBoolean("falses"));
+        assertNull(DatatypeConverterImpl._parseBoolean("false s"));
+        assertNull(DatatypeConverterImpl._parseBoolean("falst"));
+        assertNull(DatatypeConverterImpl._parseBoolean("tru"));
+        assertNull(DatatypeConverterImpl._parseBoolean("trux"));
+        assertNull(DatatypeConverterImpl._parseBoolean("truu"));
+        assertNull(DatatypeConverterImpl._parseBoolean("truxx"));
+        assertNull(DatatypeConverterImpl._parseBoolean("truth"));
+        assertNull(DatatypeConverterImpl._parseBoolean("truelle"));
+        assertNull(DatatypeConverterImpl._parseBoolean("truec"));
+        assertNull(DatatypeConverterImpl._parseBoolean("true c"));
+        assertNull(DatatypeConverterImpl._parseBoolean("oui"));
 
         Assert.assertFalse(DatatypeConverterImpl._parseBoolean("0"));
         Assert.assertFalse(DatatypeConverterImpl._parseBoolean(" 0"));
@@ -59,22 +65,35 @@ public class DatatypeConverterImplTest {
     @Test
     @SuppressWarnings({"deprecation"})
     public void testParseIntOutOfRange() {
-        Assert.assertEquals(Integer.MAX_VALUE, DatatypeConverterImpl._parseInt("2147483647"));
-        Assert.assertEquals(Integer.MAX_VALUE, DatatypeConverterImpl._parseInt(" +2147483647 "));
-        Assert.assertEquals(Integer.MIN_VALUE, DatatypeConverterImpl._parseInt("-2147483648"));
-        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("2147483648"));
-        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("-2147483649"));
-        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("4294967295"));
-        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("99999999999999999999"));
+        assertEquals(Integer.MAX_VALUE, DatatypeConverterImpl._parseInt("2147483647"));
+        assertEquals(Integer.MAX_VALUE, DatatypeConverterImpl._parseInt(" +2147483647 "));
+        assertEquals(Integer.MIN_VALUE, DatatypeConverterImpl._parseInt("-2147483648"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("2147483648"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("-2147483649"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("4294967295"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("99999999999999999999"));
 
-        Assert.assertEquals(Short.MAX_VALUE, DatatypeConverterImpl._parseShort("32767"));
-        Assert.assertEquals(Short.MIN_VALUE, DatatypeConverterImpl._parseShort("-32768"));
-        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseShort("32768"));
-        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseShort("65535"));
+        assertEquals(Short.MAX_VALUE, DatatypeConverterImpl._parseShort("32767"));
+        assertEquals(Short.MIN_VALUE, DatatypeConverterImpl._parseShort("-32768"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseShort("32768"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseShort("65535"));
 
-        Assert.assertEquals(Byte.MAX_VALUE, DatatypeConverterImpl._parseByte("127"));
-        Assert.assertEquals(Byte.MIN_VALUE, DatatypeConverterImpl._parseByte("-128"));
-        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("128"));
-        Assert.assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("256"));
+        assertEquals(Byte.MAX_VALUE, DatatypeConverterImpl._parseByte("127"));
+        assertEquals(Byte.MIN_VALUE, DatatypeConverterImpl._parseByte("-128"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("128"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("256"));
+    }
+
+    @Test
+    @SuppressWarnings({"deprecation"})
+    public void testParseDecimalRejectsExponent() {
+        assertEquals(new BigDecimal("12.50"), DatatypeConverterImpl._parseDecimal(" 12.50 "));
+        assertEquals(new BigDecimal("-0.5"), DatatypeConverterImpl._parseDecimal("-.5"));
+        assertEquals(new BigDecimal("1"), DatatypeConverterImpl._parseDecimal("+1"));
+        assertNull(DatatypeConverterImpl._parseDecimal(" "));
+
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseDecimal("1E999999999"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseDecimal("1e-999999999"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseDecimal("1.5E+3"));
     }
 }
