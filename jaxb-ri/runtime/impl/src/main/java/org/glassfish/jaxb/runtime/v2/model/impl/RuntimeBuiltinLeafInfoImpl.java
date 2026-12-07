@@ -356,20 +356,23 @@ public abstract class RuntimeBuiltinLeafInfoImpl<T> extends BuiltinLeafInfoImpl<
                         if(cl==null)
                             cl = Thread.currentThread().getContextClassLoader();
 
-                        if(cl!=null)
-                            return cl.loadClass(name);
-                        else
-                            return Class.forName(name);
-                    } catch (ClassNotFoundException e) {
-                        UnmarshallingContext.getInstance().handleError(e);
-                        return null;
+                            // ClassLoader.loadClass does not initialize the class; never run its
+                            // static initializer just because its name appeared in the document
+                            if (cl != null)
+                                return cl.loadClass(name);
+                            else
+                                return Class.forName(name, false, RuntimeBuiltinLeafInfoImpl.class.getClassLoader());
+                        } catch (ClassNotFoundException e) {
+                            UnmarshallingContext.getInstance().handleError(e);
+                            return null;
+                        }
                     }
-                }
-                @Override
-                public String print(Class v) {
-                    return v.getName();
-                }
-            });
+
+                    @Override
+                    public String print(Class v) {
+                        return v.getName();
+                    }
+                });
 
             /*
                 classes that map to base64Binary / MTOM related classes.
