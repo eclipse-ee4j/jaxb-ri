@@ -225,7 +225,6 @@ public class XmlFactory {
             factory.setNamespaceAware(true);
             factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, securityOn);
             if (securityOn) {
-                factory.setExpandEntityReferences(false);
                 factory.setFeature(DISALLOW_DOCTYPE_DECL, true);
                 factory.setFeature(EXTERNAL_GE, false);
                 factory.setFeature(EXTERNAL_PE, false);
