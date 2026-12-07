@@ -11,6 +11,8 @@
 
 package org.glassfish.jaxb.runtime;
 
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,5 +83,17 @@ public class DatatypeConverterImplTest {
         assertEquals(Byte.MIN_VALUE, DatatypeConverterImpl._parseByte("-128"));
         assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("128"));
         assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("256"));
+    }
+  
+    @Test
+    public void testParseDecimalRejectsExponent() {
+        assertEquals(new BigDecimal("12.50"), DatatypeConverterImpl._parseDecimal(" 12.50 "));
+        assertEquals(new BigDecimal("-0.5"), DatatypeConverterImpl._parseDecimal("-.5"));
+        assertEquals(new BigDecimal("1"), DatatypeConverterImpl._parseDecimal("+1"));
+        assertNull(DatatypeConverterImpl._parseDecimal(" "));
+
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseDecimal("1E999999999"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseDecimal("1e-999999999"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseDecimal("1.5E+3"));
     }
 }
