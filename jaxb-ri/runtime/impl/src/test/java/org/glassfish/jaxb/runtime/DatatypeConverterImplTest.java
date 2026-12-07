@@ -65,6 +65,27 @@ public class DatatypeConverterImplTest {
 
     @Test
     @SuppressWarnings({"deprecation"})
+    public void testParseIntOutOfRange() {
+        assertEquals(Integer.MAX_VALUE, DatatypeConverterImpl._parseInt("2147483647"));
+        assertEquals(Integer.MAX_VALUE, DatatypeConverterImpl._parseInt(" +2147483647 "));
+        assertEquals(Integer.MIN_VALUE, DatatypeConverterImpl._parseInt("-2147483648"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("2147483648"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("-2147483649"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("4294967295"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseInt("99999999999999999999"));
+
+        assertEquals(Short.MAX_VALUE, DatatypeConverterImpl._parseShort("32767"));
+        assertEquals(Short.MIN_VALUE, DatatypeConverterImpl._parseShort("-32768"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseShort("32768"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseShort("65535"));
+
+        assertEquals(Byte.MAX_VALUE, DatatypeConverterImpl._parseByte("127"));
+        assertEquals(Byte.MIN_VALUE, DatatypeConverterImpl._parseByte("-128"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("128"));
+        assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseByte("256"));
+    }
+  
+    @Test
     public void testParseDecimalRejectsExponent() {
         assertEquals(new BigDecimal("12.50"), DatatypeConverterImpl._parseDecimal(" 12.50 "));
         assertEquals(new BigDecimal("-0.5"), DatatypeConverterImpl._parseDecimal("-.5"));

@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2022 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -208,6 +209,11 @@ public final class StructureLoader extends Loader {
                     }
                 } catch (AccessorException e) {
                    handleGenericException(e,true);
+                } catch (RuntimeException e) {
+                    // a value that fails to convert (e.g. NumberFormatException) is reported
+                    // as a parse conversion event and leaves the property unchanged,
+                    // as it is for element content, instead of terminating unmarshalling
+                    handleParseConversionException(state,e);
                 }
             }
         }
