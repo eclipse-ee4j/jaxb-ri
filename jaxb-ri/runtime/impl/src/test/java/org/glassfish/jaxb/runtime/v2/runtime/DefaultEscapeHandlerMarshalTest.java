@@ -18,7 +18,8 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlValue;
 import org.glassfish.jaxb.core.marshaller.CharacterEscapeHandler;
 import org.glassfish.jaxb.core.marshaller.MinimumEscapeHandler;
-import org.junit.jupiter.api.Test;
+import org.junit.Assert;
+import org.junit.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -29,10 +30,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * Marshalling to an {@code OutputStream} with the default UTF-8 escape handler must write the
@@ -89,9 +86,9 @@ public class DefaultEscapeHandlerMarshalTest {
         for (boolean formatted : new boolean[] {false, true}) {
             byte[] fast = marshal(root, false, formatted);
             byte[] generic = marshal(root, true, formatted);
-            assertEquals(new String(generic, StandardCharsets.UTF_8),
+            Assert.assertEquals(new String(generic, StandardCharsets.UTF_8),
                     new String(fast, StandardCharsets.UTF_8));
-            assertArrayEquals(generic, fast);
+            Assert.assertArrayEquals(generic, fast);
         }
     }
 
@@ -116,15 +113,15 @@ public class DefaultEscapeHandlerMarshalTest {
         for (String t : texts) {
             Root root = new Root();
             root.att = t;
-            assertEquals(comparable(outcome(root, true)), comparable(outcome(root, false)), "attribute " + t);
+            Assert.assertEquals("attribute " + t, comparable(outcome(root, true)), comparable(outcome(root, false)));
             root = new Root();
             root.item.add(t);
-            assertEquals(comparable(outcome(root, true)), comparable(outcome(root, false)), "element " + t);
+            Assert.assertEquals("element " + t, comparable(outcome(root, true)), comparable(outcome(root, false)));
             root = new Root();
             root.leaf = new Leaf();
             root.leaf.a = t;
             root.leaf.v = t;
-            assertEquals(comparable(outcome(root, true)), comparable(outcome(root, false)), "leaf " + t);
+            Assert.assertEquals("leaf " + t, comparable(outcome(root, true)), comparable(outcome(root, false)));
         }
     }
 
@@ -180,7 +177,10 @@ public class DefaultEscapeHandlerMarshalTest {
     @Test
     public void defaultHandlerDoesNotAllocateTheIntermediateCopies() throws Exception {
         Object bean = allocationBean();
-        assumeTrue(bean != null, "thread allocation counters are not available");
+        if (bean == null) {
+            System.out.println("thread allocation counters are not available");
+            return;
+        }
 
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < ITEM_LENGTH; i++)
@@ -198,7 +198,7 @@ public class DefaultEscapeHandlerMarshalTest {
         long genericBytes = allocatedBy(bean, generic, root);
         // at least one byte per character, whereas the intermediate copies take about five
         long expectedSaving = (long) ITEMS * ITEM_LENGTH;
-        assertTrue(genericBytes - fastBytes > expectedSaving,
-                "default=" + fastBytes + " generic=" + genericBytes);
+        Assert.assertTrue("default=" + fastBytes + " generic=" + genericBytes,
+                genericBytes - fastBytes > expectedSaving);
     }
 }

@@ -22,9 +22,9 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElementRef;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlValue;
-import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.Assert;
+import org.junit.Test;
 
 /**
  * An {@link XmlElementRef} to a root element class with simple content ({@link XmlValue})
@@ -68,9 +68,9 @@ public class ElementRefToSimpleContentTest {
 
         String xml = marshal(context, single);
 
-        assertEquals("<single><value>v</value></single>", xml);
+        Assert.assertEquals("<single><value>v</value></single>", xml);
         Single unmarshalled = (Single) context.createUnmarshaller().unmarshal(new StringReader(xml));
-        assertEquals("v", unmarshalled.value.text);
+        Assert.assertEquals("v", unmarshalled.value.text);
     }
 
     @Test
@@ -82,10 +82,10 @@ public class ElementRefToSimpleContentTest {
 
         String xml = marshal(context, multiple);
 
-        assertEquals("<multiple><value>a</value><value>b</value></multiple>", xml);
+        Assert.assertEquals("<multiple><value>a</value><value>b</value></multiple>", xml);
         Multiple unmarshalled = (Multiple) context.createUnmarshaller().unmarshal(new StringReader(xml));
-        assertEquals(2, unmarshalled.values.size());
-        assertEquals("b", unmarshalled.values.get(1).text);
+        Assert.assertEquals(2, unmarshalled.values.size());
+        Assert.assertEquals("b", unmarshalled.values.get(1).text);
     }
 
     private static String marshal(JAXBContext context, Object value) throws Exception {
