@@ -21,12 +21,13 @@ import javax.xml.transform.stream.StreamSource;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.UnmarshallerImpl;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
+
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 /**
  * The unmarshaller does not keep a reference to the last unmarshalled object, whatever the

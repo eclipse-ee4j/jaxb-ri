@@ -12,17 +12,13 @@ package org.glassfish.jaxb.runtime.v2.runtime.output;
 
 import org.glassfish.jaxb.core.marshaller.MinimumEscapeHandler;
 import org.glassfish.jaxb.runtime.util.StringBuilderWriter;
-import org.junit.jupiter.api.Test;
+import org.junit.Assert;
+import org.junit.Test;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Random;
-
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The single-pass escape used for the default UTF-8 handler must produce exactly the bytes of
@@ -41,9 +37,9 @@ public class MinimumEscapeTest {
     private static void assertSame(String text) throws IOException {
         for (boolean attribute : new boolean[] {false, true}) {
             Encoded e = new Encoded();
-            assertTrue(e.setMinimumEscape(text, attribute));
-            assertArrayEquals(reference(text, attribute), Arrays.copyOf(e.buf, e.len),
-                    () -> "attribute=" + attribute + " text=" + text);
+            Assert.assertTrue(e.setMinimumEscape(text, attribute));
+            Assert.assertArrayEquals("attribute=" + attribute + " text=" + text,
+                    reference(text, attribute), Arrays.copyOf(e.buf, e.len));
         }
     }
 
@@ -63,10 +59,10 @@ public class MinimumEscapeTest {
         assertSame("&&&&\"\"\"\"");
         assertSame("caf\u00E9 \u00FF \u0100 \u07FF \u0800 \u20AC \uFFFF \uFFFD");
         Encoded e = new Encoded();
-        assertTrue(e.setMinimumEscape("a\r\n\"", true));
-        assertEquals("a&#13;&#10;&quot;", new String(e.buf, 0, e.len, StandardCharsets.UTF_8));
-        assertTrue(e.setMinimumEscape("a\r\n\"\t", false));
-        assertEquals("a&#13;\n\"\t", new String(e.buf, 0, e.len, StandardCharsets.UTF_8));
+        Assert.assertTrue(e.setMinimumEscape("a\r\n\"", true));
+        Assert.assertEquals("a&#13;&#10;&quot;", new String(e.buf, 0, e.len, StandardCharsets.UTF_8));
+        Assert.assertTrue(e.setMinimumEscape("a\r\n\"\t", false));
+        Assert.assertEquals("a&#13;\n\"\t", new String(e.buf, 0, e.len, StandardCharsets.UTF_8));
     }
 
     @Test
@@ -87,9 +83,9 @@ public class MinimumEscapeTest {
     @Test
     public void surrogatesAreLeftToTheGenericPath() {
         Encoded e = new Encoded();
-        assertFalse(e.setMinimumEscape("x\uD83D\uDE00y", false));
-        assertFalse(e.setMinimumEscape("\uDE00", true));
-        assertFalse(e.setMinimumEscape("&\uD800", true));
+        Assert.assertFalse(e.setMinimumEscape("x\uD83D\uDE00y", false));
+        Assert.assertFalse(e.setMinimumEscape("\uDE00", true));
+        Assert.assertFalse(e.setMinimumEscape("&\uD800", true));
     }
 
     /**
@@ -100,21 +96,21 @@ public class MinimumEscapeTest {
     public void overflowGuard() {
         int attMax = (Integer.MAX_VALUE - 1) / 6;
         int textMax = (Integer.MAX_VALUE - 1) / 5;
-        assertFalse(Encoded.exceedsMinimumEscapeCapacity(0, true));
-        assertFalse(Encoded.exceedsMinimumEscapeCapacity(0, false));
-        assertFalse(Encoded.exceedsMinimumEscapeCapacity(attMax, true));
-        assertTrue(Encoded.exceedsMinimumEscapeCapacity(attMax + 1, true));
-        assertFalse(Encoded.exceedsMinimumEscapeCapacity(textMax, false));
-        assertTrue(Encoded.exceedsMinimumEscapeCapacity(textMax + 1, false));
+        Assert.assertFalse(Encoded.exceedsMinimumEscapeCapacity(0, true));
+        Assert.assertFalse(Encoded.exceedsMinimumEscapeCapacity(0, false));
+        Assert.assertFalse(Encoded.exceedsMinimumEscapeCapacity(attMax, true));
+        Assert.assertTrue(Encoded.exceedsMinimumEscapeCapacity(attMax + 1, true));
+        Assert.assertFalse(Encoded.exceedsMinimumEscapeCapacity(textMax, false));
+        Assert.assertTrue(Encoded.exceedsMinimumEscapeCapacity(textMax + 1, false));
         // the largest accepted sizes, as computed by setMinimumEscape, still fit in an int
-        assertTrue(attMax * 6L + 1 <= Integer.MAX_VALUE);
-        assertTrue(textMax * 5L + 1 <= Integer.MAX_VALUE);
-        assertTrue((attMax + 1) * 6L + 1 > Integer.MAX_VALUE);
-        assertTrue((textMax + 1) * 5L + 1 > Integer.MAX_VALUE);
+        Assert.assertTrue(attMax * 6L + 1 <= Integer.MAX_VALUE);
+        Assert.assertTrue(textMax * 5L + 1 <= Integer.MAX_VALUE);
+        Assert.assertTrue((attMax + 1) * 6L + 1 > Integer.MAX_VALUE);
+        Assert.assertTrue((textMax + 1) * 5L + 1 > Integer.MAX_VALUE);
         // beyond 357M chars an attribute value must not be sized with an overflowing int
-        assertTrue(Encoded.exceedsMinimumEscapeCapacity(Integer.MAX_VALUE, true));
-        assertTrue(Encoded.exceedsMinimumEscapeCapacity(400_000_000, true));
-        assertFalse(Encoded.exceedsMinimumEscapeCapacity(400_000_000, false));
+        Assert.assertTrue(Encoded.exceedsMinimumEscapeCapacity(Integer.MAX_VALUE, true));
+        Assert.assertTrue(Encoded.exceedsMinimumEscapeCapacity(400_000_000, true));
+        Assert.assertFalse(Encoded.exceedsMinimumEscapeCapacity(400_000_000, false));
     }
 
     /**
@@ -135,16 +131,16 @@ public class MinimumEscapeTest {
         for (char c = 0; c < 0x800; c++) {
             for (boolean attribute : new boolean[] {false, true}) {
                 Encoded e = new Encoded();
-                assertTrue(e.setMinimumEscape(String.valueOf(c), attribute));
+                Assert.assertTrue(e.setMinimumEscape(String.valueOf(c), attribute));
                 max = Math.max(max, e.len);
             }
         }
-        assertEquals(6, max);
+        Assert.assertEquals(6, max);
     }
 
     private static void assertWorstCase(String text, boolean attribute, int expectedLength) {
         Encoded e = new Encoded();
-        assertTrue(e.setMinimumEscape(text, attribute));
-        assertEquals(expectedLength, e.len);
+        Assert.assertTrue(e.setMinimumEscape(text, attribute));
+        Assert.assertEquals(expectedLength, e.len);
     }
 }
