@@ -130,8 +130,14 @@ public abstract class PropertyFactory {
         // path brings nothing but per-value boxing, cycle detection and namespace bookkeeping.
         // xs:anySimpleType is the exception: it makes the property's transducer the String one,
         // which a primitive cannot receive, while the node path ignores it.
-        return !info.isCollection()
-                && individualType instanceof Class<?> c && c.isPrimitive()
+        if (info.isCollection()) {
+            return false;
+        }
+        if (!(individualType instanceof Class)) {
+            return false;
+        }
+        Class<?> c = (Class<?>) individualType;
+        return c.isPrimitive()
                 && RuntimeUtil.primitiveToBox.get(c) == rti.getType()
                 && !XS_ANY_SIMPLE_TYPE.equals(info.getSchemaType());
     }

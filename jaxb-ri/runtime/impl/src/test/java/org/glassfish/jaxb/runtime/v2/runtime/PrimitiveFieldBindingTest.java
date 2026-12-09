@@ -22,15 +22,15 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlSchemaType;
 import jakarta.xml.bind.annotation.XmlType;
 import jakarta.xml.bind.annotation.XmlValue;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Primitive fields bound through the built-in conversions must unmarshal, report errors and
@@ -102,9 +102,11 @@ public class PrimitiveFieldBindingTest {
     };
 
     private static String describe(Object o) {
-        if (o instanceof Fields x)
+        if (o instanceof Fields) {
+            Fields x = (Fields) o;
             return x.attrInt + "|" + x.attrZ + "|" + x.i + "|" + x.l + "|" + x.z + "|" + x.d + "|" + x.f + "|" + x.s + "|" + x.b
                     + "|" + x.us + "|" + x.dv + "|" + (x.v == null ? null : x.v.id + "/" + x.v.value);
+        }
         Props x = (Props) o;
         return x.getAttrInt() + "|" + x.isAttrZ() + "|" + x.getI() + "|" + x.getL() + "|" + x.isZ() + "|" + x.getD() + "|" + x.getF()
                 + "|" + x.getS() + "|" + x.getB() + "|" + x.getUs() + "|" + x.getDv()
@@ -141,7 +143,7 @@ public class PrimitiveFieldBindingTest {
     @Test
     public void fieldsBehaveLikeProperties() throws Exception {
         for (String doc : DOCS) {
-            assertEquals(run(Props.class, doc), run(Fields.class, doc), doc);
+            assertEquals(doc, run(Props.class, doc), run(Fields.class, doc));
         }
     }
 
@@ -167,8 +169,8 @@ public class PrimitiveFieldBindingTest {
             Object o = ctx.createUnmarshaller().unmarshal(new StringReader("<r><a>5</a></r>"));
             StringWriter w = new StringWriter();
             ctx.createMarshaller().marshal(o, w);
-            assertTrue(w.toString().contains("<a>5</a>"), c.getSimpleName() + ": " + w);
-            assertEquals(5, o instanceof AnySimpleField f ? f.a : ((AnySimpleProp) o).getA(), c.getSimpleName());
+            assertTrue(c.getSimpleName() + ": " + w, w.toString().contains("<a>5</a>"));
+            assertEquals(c.getSimpleName(), 5, o instanceof AnySimpleField ? ((AnySimpleField) o).a : ((AnySimpleProp) o).getA());
         }
     }
 }

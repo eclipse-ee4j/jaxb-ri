@@ -149,9 +149,12 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
 
     @Override
     public void buildChildElementUnmarshallers(UnmarshallerChain chain, QNameMap<ChildLoader> handlers) {
+        Transducer<?> xducer = null;
+        if (xacc instanceof TransducedAccessor.CompositeTransducedAccessorImpl) {
+            xducer = ((TransducedAccessor.CompositeTransducedAccessorImpl<?, ?>) xacc).getTransducer();
+        }
         Loader l = acc.getValueType().isPrimitive()
-                ? new PrimitiveLeafLoader(xacc, acc, xacc instanceof TransducedAccessor.CompositeTransducedAccessorImpl<?, ?> c
-                        ? c.getTransducer() : null)
+                ? new PrimitiveLeafLoader(xacc, acc, xducer)
                 : new LeafPropertyLoader(xacc);
         if (defaultValue != null)
             l = new DefaultValueLoaderDecorator(l, defaultValue);
