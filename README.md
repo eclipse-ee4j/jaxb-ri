@@ -73,12 +73,19 @@ must sign the
 * [Jakarta XML Binding Specification project](https://github.com/eclipse-ee4j/jaxb-api)
 * [Nightly build job](https://ci.eclipse.org/jaxb-impl/job/jaxb-ri-master-build/)
 
-
 ## Subprojects
 
-- **`codemodel`** — a library for Java code generation.
+- **`codemodel`** — a library for Java code generation
 - **`xsom`** — the XML Schema Object Model, a library for parsing XML Schema
-  documents and inspecting their contents.
+  documents and inspecting their contents
 - **`txw`** — TXW2, a typed XML writer (a runtime plus a compiler that maps Java
-  types and annotations to XML).
+  types and annotations to XML)
 - **`external`** — RNGOM and relaxng-datatype, tools for working with RelaxNG.
+- [iStack Commons](https://github.com/eclipse-ee4j/jaxb-istack-commons) - a set
+  of shared Java utility code, Maven plugins, and build support
+- [Fast Infoset](https://github.com/eclipse-ee4j/jaxb-fi) - an open source
+  implementation of the [Fast Infoset Standard](https://www.itu.int/rec/T-REC-X.891/en)
+- [DTD Parser](https://github.com/eclipse-ee4j/jaxb-dtd-parser) - SAX-like API
+  for parsing XML DTDs
+- [Extended StAX API](https://github.com/eclipse-ee4j/jaxb-stax-ex) - extensions
+  to complement JSR-173 StAX API 
