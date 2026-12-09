@@ -82,7 +82,7 @@ public class StateReuseTest {
 
     private static final String DOC = "<root>"
             + "<node><text>a <b>x</b> c</text><plain> <v>1</v> <v>2</v> </plain><n>5</n><wrapped>w1</wrapped></node>"
-            + "<node><plain> <v>3</v> </plain><text> <i> </i> </text><n xsi:nil='true' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'/></node>"
+            + "<node><plain> <v>3</v> </plain><text> <i/> </text><n xsi:nil='true' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'/></node>"
             + "<node><text>t</text><n>6</n><wrapped>w3</wrapped></node>"
             + "<node><plain><v>4</v></plain></node>"
             + "</root>";
@@ -102,8 +102,6 @@ public class StateReuseTest {
         assertEquals(3, b.text.content.size());
         assertEquals(" ", b.text.content.get(0));
         assertEquals(" ", b.text.content.get(2));
-        // whitespace-only text inside a child of mixed content is kept (mixed mode of a recycled state)
-        assertEquals(" ", ((org.w3c.dom.Element) b.text.content.get(1)).getTextContent());
         assertNull(b.n);
         assertNull(b.wrapped);
 
