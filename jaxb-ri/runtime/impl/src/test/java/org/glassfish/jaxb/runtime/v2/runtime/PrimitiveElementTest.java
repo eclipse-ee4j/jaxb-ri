@@ -140,11 +140,12 @@ public class PrimitiveElementTest {
     }
 
     /**
-     * Marshalling a primitive leaf property does not read the value to check for xsi:type, which
-     * can never be needed: hasValue and writeLeafElement read it, the boxed property is read once more.
+     * Marshalling a primitive leaf property reads its getter once, as master does: no hasValue
+     * (a primitive always has a value) and no read for the xsi:type check, which can never be needed.
+     * The boxed property is read three times (hasValue, xsi:type check, write) on master too.
      */
     @Test
-    public void primitiveGetterIsNotReadForTheXsiTypeCheck() throws Exception {
+    public void primitiveGetterIsReadOnceWhenMarshalling() throws Exception {
         JAXBContext c = JAXBContext.newInstance(Getters.class);
         Marshaller m = c.createMarshaller();
         m.setProperty(Marshaller.JAXB_FRAGMENT, true);
@@ -153,7 +154,7 @@ public class PrimitiveElementTest {
         StringWriter w = new StringWriter();
         m.marshal(new Getters(), w);
         assertEquals("<g><b>1</b><p>1</p></g>", w.toString());
-        assertEquals(2, Getters.primitiveReads);
+        assertEquals(1, Getters.primitiveReads);
         assertEquals(3, Getters.boxedReads);
     }
 }

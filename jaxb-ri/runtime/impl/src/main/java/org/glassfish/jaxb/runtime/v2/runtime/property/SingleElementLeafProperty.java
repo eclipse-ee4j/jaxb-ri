@@ -74,10 +74,11 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
 
     @Override
     public void serializeBody(BeanT o, XMLSerializer w, Object outerPeer) throws SAXException, AccessorException, IOException, XMLStreamException {
-        boolean hasValue = xacc.hasValue(o);
+        Class valueType = acc.getValueType();
+        // a primitive always has a value; asking would read the getter once more than master does
+        boolean hasValue = valueType.isPrimitive() || xacc.hasValue(o);
 
         Object obj = null;
-        Class valueType = acc.getValueType();
 
         // xsiTypeNeeded() is always false for a primitive property, so don't read
         // (and box) the value just to check it
