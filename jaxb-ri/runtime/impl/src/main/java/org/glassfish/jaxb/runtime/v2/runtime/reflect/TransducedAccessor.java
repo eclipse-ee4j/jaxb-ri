@@ -207,6 +207,13 @@ public abstract class TransducedAccessor<BeanT> {
             this.acc = acc;
         }
 
+        /**
+         * The transducer that converts between the value and its lexical form.
+         */
+        public final Transducer<ValueT> getTransducer() {
+            return xducer;
+        }
+
         @Override
         public CharSequence print(BeanT bean) throws AccessorException {
             ValueT o = acc.get(bean);

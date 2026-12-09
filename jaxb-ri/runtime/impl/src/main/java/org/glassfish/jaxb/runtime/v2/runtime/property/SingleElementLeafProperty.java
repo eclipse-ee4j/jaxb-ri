@@ -14,7 +14,6 @@ package org.glassfish.jaxb.runtime.v2.runtime.property;
 import org.glassfish.jaxb.runtime.api.AccessorException;
 import org.glassfish.jaxb.core.v2.model.core.ID;
 import org.glassfish.jaxb.core.v2.model.core.PropertyKind;
-import org.glassfish.jaxb.runtime.v2.model.impl.RuntimeModelBuilder;
 import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeElementPropertyInfo;
 import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeTypeRef;
 import org.glassfish.jaxb.runtime.v2.runtime.JAXBContextImpl;
@@ -46,11 +45,10 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
     private final TransducedAccessor<BeanT> xacc;
     private final boolean improvedXsiTypeHandling;
     private final boolean idRef;
-    private final RuntimeTypeRef ref;
 
     public SingleElementLeafProperty(JAXBContextImpl context, RuntimeElementPropertyInfo prop) {
         super(context, prop);
-        ref = prop.getTypes().get(0);
+        RuntimeTypeRef ref = prop.getTypes().get(0);
         tagName = context.nameBuilder.createElementName(ref.getTagName());
         assert tagName != null;
         nillable = ref.isNillable();
@@ -153,7 +151,8 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
     @Override
     public void buildChildElementUnmarshallers(UnmarshallerChain chain, QNameMap<ChildLoader> handlers) {
         Loader l = acc.getValueType().isPrimitive()
-                ? new PrimitiveLeafLoader(xacc, acc, ref)
+                ? new PrimitiveLeafLoader(xacc, acc, xacc instanceof TransducedAccessor.CompositeTransducedAccessorImpl<?, ?> c
+                        ? c.getTransducer() : null)
                 : new LeafPropertyLoader(xacc);
         if (defaultValue != null)
             l = new DefaultValueLoaderDecorator(l, defaultValue);
@@ -190,7 +189,7 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
      * to convert leaves the bean receiving {@code null}, i.e. the primitive's default value, once
      * the error has been reported and recovered from. Keep that outcome.
      */
-    private static final class PrimitiveLeafLoader extends Loader {
+    static final class PrimitiveLeafLoader extends Loader {
         private final TransducedAccessor xacc;
         private final Accessor acc;
         /**
@@ -202,12 +201,11 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
          */
         private final Transducer xducer;
 
-        PrimitiveLeafLoader(TransducedAccessor xacc, Accessor acc, RuntimeTypeRef ref) {
+        PrimitiveLeafLoader(TransducedAccessor xacc, Accessor acc, Transducer xducer) {
             super(true);
             this.xacc = xacc;
             this.acc = acc;
-            this.xducer = xacc instanceof TransducedAccessor.CompositeTransducedAccessorImpl
-                    ? RuntimeModelBuilder.createTransducer(ref) : null;
+            this.xducer = xducer;
         }
 
         @Override
