@@ -94,13 +94,13 @@ public abstract class PropertyFactory {
         return propImpls.get((isLeaf?0:6)+(isCollection?3:0)+kind.propertyIndex).apply(grammar, info);
     }
 
+    private static final QName XS_ANY_SIMPLE_TYPE =
+            new QName(XMLConstants.W3C_XML_SCHEMA_NS_URI, "anySimpleType");
+
     /**
      * Look for the case that can be optimized as a leaf,
      * which is a kind of type whose XML representation is just PCDATA.
      */
-    private static final QName XS_ANY_SIMPLE_TYPE =
-            new QName(XMLConstants.W3C_XML_SCHEMA_NS_URI, "anySimpleType");
-
     static boolean isLeaf(RuntimePropertyInfo info) {
         Collection<? extends RuntimeTypeInfo> types = info.ref();
         if(types.size()!=1)     return false;
