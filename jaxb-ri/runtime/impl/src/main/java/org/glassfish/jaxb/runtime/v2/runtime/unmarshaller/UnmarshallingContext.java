@@ -287,8 +287,7 @@ public final class UnmarshallingContext extends Coordinator
             nil = false;
             State n = next;
             n.numNsDecl = nsLen;
-            // a recycled state must start in the mode a new one would get from its constructor;
-            // this state's loader (and so its mode) cannot change while it has children.
+            // like a newly constructed State, the child starts in its parent's mode
             n.mixed = mixed;
             current = n;
         }
@@ -309,11 +308,9 @@ public final class UnmarshallingContext extends Coordinator
             // Keep the child state for the next element at this depth instead of dropping it,
             // which used to cost one State allocation per element that has children.
             // It is reset to what a newly constructed State would hold.
-            // Retention: the chain of states stays reachable from this context for as long as the
-            // Unmarshaller does, one State per level of the deepest document seen so far (cleared
-            // by recycle(), except the first-level state, which is never recycled and keeps its
-            // backup as before),
-            // whereas it used to be cut below the first level when the document ended.
+            // Retention: one State per level of the deepest document seen so far stays reachable
+            // from this context for as long as the Unmarshaller does; their fields are cleared
+            // here and in startDocument().
             if (next != null)
                 next.recycle();
         }
@@ -529,11 +526,14 @@ public final class UnmarshallingContext extends Coordinator
         this.environmentNamespaceContext = nsContext;
         // reset the object
         result = null;
-        current = root;
-        // a previous document may have been abandoned part way (parse error, exception in a
-        // callback) with states still holding its objects; master dropped those with each pop
-        for (State s = root.next; s != null; s = s.next)
+        // pop() keeps the states below it, so a document abandoned part way (parse error,
+        // exception in a callback) can leave states holding its objects that a shallower next
+        // document would never reach. Only the states down to the one current at the abort can
+        // be dirty (deeper ones were cleared by pop()), and after a complete document
+        // current is the root, so this costs nothing.
+        for (State s = current; s != root; s = s.prev)
             s.recycle();
+        current = root;
 
         patchersLen=0;
         aborted = false;

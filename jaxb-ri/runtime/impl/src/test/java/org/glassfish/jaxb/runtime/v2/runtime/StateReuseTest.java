@@ -82,7 +82,7 @@ public class StateReuseTest {
 
     private static final String DOC = "<root>"
             + "<node><text>a <b>x</b> c</text><plain> <v>1</v> <v>2</v> </plain><n>5</n><wrapped>w1</wrapped></node>"
-            + "<node><plain> <v>3</v> </plain><text> <i/> </text><n xsi:nil='true' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'/></node>"
+            + "<node><plain> <v>3</v> </plain><text> <i> </i> </text><n xsi:nil='true' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'/></node>"
             + "<node><text>t</text><n>6</n><wrapped>w3</wrapped></node>"
             + "<node><plain><v>4</v></plain></node>"
             + "</root>";
@@ -102,6 +102,8 @@ public class StateReuseTest {
         assertEquals(3, b.text.content.size());
         assertEquals(" ", b.text.content.get(0));
         assertEquals(" ", b.text.content.get(2));
+        // whitespace-only text inside a child of mixed content is kept (mixed mode of a recycled state)
+        assertEquals(" ", ((org.w3c.dom.Element) b.text.content.get(1)).getTextContent());
         assertNull(b.n);
         assertNull(b.wrapped);
 
@@ -183,6 +185,7 @@ public class StateReuseTest {
         assertNotNull(LEAF_STATES.get(0));
         assertSame(LEAF_STATES.get(0), LEAF_STATES.get(1));
         assertSame(LEAF_STATES.get(0), LEAF_STATES.get(2));
+        LEAF_STATES.clear();
     }
 
     /**
@@ -202,11 +205,35 @@ public class StateReuseTest {
             }
         });
         String deep = "<top><mid><leaf><value>1</value></leaf></mid></top>";
-        assertThrows(Exception.class,
+        assertThrows(IllegalStateException.class,
                 () -> u.unmarshal(XMLInputFactory.newFactory().createXMLStreamReader(new StringReader(deep))));
         u.setListener(null);
         assertNotNull(u.unmarshal(XMLInputFactory.newFactory().createXMLStreamReader(new StringReader("<top/>"))));
 
+        assertNoStateRetention(u);
+    }
+
+    /** Same as above for a DOM source, which does not go through clearStates() either. */
+    @Test
+    public void failedDomDocumentIsNotRetainedByLaterShallowerDocument() throws Exception {
+        Unmarshaller u = JAXBContext.newInstance(Top.class).createUnmarshaller();
+        u.setListener(new Unmarshaller.Listener() {
+            @Override
+            public void beforeUnmarshal(Object target, Object parent) {
+                if (target instanceof Leaf)
+                    throw new IllegalStateException("abort at depth 3");
+            }
+        });
+        javax.xml.parsers.DocumentBuilder db = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder();
+        org.w3c.dom.Document deep = db.parse(new org.xml.sax.InputSource(
+                new StringReader("<top><mid><leaf><value>1</value></leaf></mid></top>")));
+        assertThrows(IllegalStateException.class, () -> u.unmarshal(deep));
+        u.setListener(null);
+        assertNotNull(u.unmarshal(db.parse(new org.xml.sax.InputSource(new StringReader("<top/>")))));
+        assertNoStateRetention(u);
+    }
+
+    private static void assertNoStateRetention(Unmarshaller u) throws Exception {
         Object state = stateField(u.getClass().getField("coordinator").get(u), "root");
         int depth = 0;
         for (Object s = nextState(state); s != null; s = nextState(s), depth++) {
