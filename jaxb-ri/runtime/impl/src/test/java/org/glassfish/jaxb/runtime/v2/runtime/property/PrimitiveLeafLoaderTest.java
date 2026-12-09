@@ -18,11 +18,11 @@ import org.glassfish.jaxb.runtime.v2.runtime.reflect.Accessor;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.DefaultTransducedAccessor;
 import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.UnmarshallingContext;
 import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXException;
 
 import java.io.StringReader;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -60,7 +60,9 @@ public class PrimitiveLeafLoaderTest {
         });
         UnmarshalException e = assertThrows(UnmarshalException.class,
                 () -> u.unmarshal(new StringReader("<r><i>1</i></r>")));
-        assertNull(thrown.get(), "the loader must not let the error escape as an Error: " + thrown.get());
+        // reported as a validation event, i.e. as a SAXException, and not thrown as the Error itself
+        assertTrue(thrown.get() instanceof SAXException, String.valueOf(thrown.get()));
+        assertTrue(thrown.get().getMessage().contains("no access"), thrown.get().getMessage());
         StringBuilder chain = new StringBuilder();
         for (Throwable t = e; t != null; t = t.getCause() != null ? t.getCause() : (t instanceof UnmarshalException ue ? ue.getLinkedException() : null))
             chain.append(t.getMessage()).append('|');
