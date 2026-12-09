@@ -416,10 +416,10 @@
                 <configuration>
                     <rules>
                         <requireJavaVersion>
-                            <version>[11,)</version>
+                            <version>[${maven.compiler.release},)</version>
                         </requireJavaVersion>
                         <requireMavenVersion>
-                            <version>[3.6.0,)</version>
+                            <version>[3.9.0,)</version>
                         </requireMavenVersion>
                         <DependencyConvergence/>
                     </rules>
