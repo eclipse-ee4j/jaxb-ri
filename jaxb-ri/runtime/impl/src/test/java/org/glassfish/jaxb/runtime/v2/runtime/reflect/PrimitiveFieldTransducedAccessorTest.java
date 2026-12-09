@@ -17,14 +17,14 @@ import org.glassfish.jaxb.runtime.v2.runtime.ClassBeanInfoImpl;
 import org.glassfish.jaxb.runtime.v2.runtime.JAXBContextImpl;
 import org.glassfish.jaxb.runtime.v2.runtime.Transducer;
 import org.glassfish.jaxb.runtime.v2.runtime.property.Property;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 
 import java.lang.reflect.Field;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 
 public class PrimitiveFieldTransducedAccessorTest {
 
@@ -55,7 +55,7 @@ public class PrimitiveFieldTransducedAccessorTest {
         for (String[] p : new String[][] {{"i", "java.lang.Integer"}, {"l", "java.lang.Long"},
                 {"z", "java.lang.Boolean"}, {"d", "java.lang.Double"}, {"f", "java.lang.Float"},
                 {"s", "java.lang.Short"}, {"b", "java.lang.Byte"}}) {
-            assertNotNull(create(p[0], Class.forName(p[1])), p[0]);
+            assertNotNull(p[0], create(p[0], Class.forName(p[1])));
         }
         // not primitive, or not the built-in transducer of the wrapper type
         assertNull(create("boxed", Integer.class));
@@ -74,7 +74,7 @@ public class PrimitiveFieldTransducedAccessorTest {
         TransducedAccessor<Bean> i = create("i", Integer.class);
         for (String lexical : new String[] {"0", "-0", "+7", " 12 ", "2147483647", "-2147483648", "\t-5\n"}) {
             i.parse(bean, new StringBuilder(lexical));
-            assertEquals(builtin(Integer.class).parse(lexical), bean.i, lexical);
+            assertEquals(lexical, builtin(Integer.class).parse(lexical), bean.i);
             assertEquals(((Transducer<Integer>) builtin(Integer.class)).print(bean.i), i.print(bean));
         }
         assertThrows(NumberFormatException.class, () -> i.parse(bean, "1x"));
@@ -90,19 +90,19 @@ public class PrimitiveFieldTransducedAccessorTest {
             bean.z = !bean.z;
             z.parse(bean, lexical);
             Object expected = builtin(Boolean.class).parse(lexical);
-            assertEquals(expected == null ? Boolean.FALSE : expected, bean.z, lexical);
+            assertEquals(lexical, expected == null ? Boolean.FALSE : expected, bean.z);
         }
 
         TransducedAccessor<Bean> d = create("d", Double.class);
         for (String lexical : new String[] {"1.5", "-0.0", "INF", "-INF", "NaN", " 1e300 ", "4.9E-324"}) {
             d.parse(bean, lexical);
-            assertEquals(builtin(Double.class).parse(lexical), bean.d, lexical);
+            assertEquals(lexical, builtin(Double.class).parse(lexical), bean.d);
             assertEquals(((Transducer<Double>) builtin(Double.class)).print(bean.d), d.print(bean));
         }
 
         TransducedAccessor<Bean> f = create("f", Float.class);
         f.parse(bean, "3.25");
-        assertEquals(3.25f, bean.f);
+        assertEquals(3.25f, bean.f, 0.0f);
         assertEquals("3.25", f.print(bean));
 
         TransducedAccessor<Bean> s = create("s", Short.class);

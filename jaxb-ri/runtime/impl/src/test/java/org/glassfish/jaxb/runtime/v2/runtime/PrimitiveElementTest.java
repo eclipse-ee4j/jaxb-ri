@@ -26,7 +26,7 @@ import org.glassfish.jaxb.runtime.XmlAccessorFactory;
 import org.glassfish.jaxb.runtime.api.JAXBRIContext;
 import org.glassfish.jaxb.runtime.v2.runtime.property.Property;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.Accessor;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 
 import javax.xml.stream.XMLInputFactory;
 import java.io.StringReader;
@@ -37,9 +37,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Single-valued primitive element properties are bound as leaf properties. The expected values
@@ -230,8 +230,8 @@ public class PrimitiveElementTest {
         UnmarshalException e = assertThrows(UnmarshalException.class,
                 () -> u.unmarshal(new StringReader("<f><v>1</v></f>")));
         StringBuilder chain = new StringBuilder();
-        for (Throwable t = e; t != null; t = t.getCause() != null ? t.getCause() : (t instanceof UnmarshalException ue ? ue.getLinkedException() : null))
+        for (Throwable t = e; t != null; t = t.getCause() != null ? t.getCause() : (t instanceof UnmarshalException ? ((UnmarshalException) t).getLinkedException() : null))
             chain.append(t.getMessage()).append('|');
-        assertTrue(chain.toString().contains("no access"), chain.toString());
+        assertTrue(chain.toString(), chain.toString().contains("no access"));
     }
 }
