@@ -23,7 +23,7 @@ import jakarta.xml.bind.annotation.XmlMixed;
 import jakarta.xml.bind.annotation.XmlRegistry;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.UnmarshallingContext;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLInputFactory;
@@ -31,12 +31,12 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 /**
  * The unmarshaller keeps its per-depth state objects between sibling subtrees. These documents
@@ -95,7 +95,7 @@ public class StateReuseTest {
         assertEquals("a ", a.text.content.get(0));
         assertEquals(" c", a.text.content.get(2));
         assertEquals(List.of("1", "2"), a.plain.v);
-        assertEquals(5, a.n);
+        assertEquals(Integer.valueOf(5), a.n);
         assertEquals("w1", a.wrapped.getValue());
 
         assertEquals(List.of("3"), b.plain.v);
@@ -107,7 +107,7 @@ public class StateReuseTest {
 
         assertEquals(List.of("t"), c.text.content);
         assertNull(c.plain);
-        assertEquals(6, c.n);
+        assertEquals(Integer.valueOf(6), c.n);
         assertEquals("w3", c.wrapped.getValue());
 
         assertEquals(List.of("4"), d.plain.v);
@@ -236,9 +236,9 @@ public class StateReuseTest {
         int depth = 0;
         for (Object s = nextState(state); s != null; s = nextState(s), depth++) {
             for (String f : new String[] {"loader", "receiver", "intercepter", "target", "backup", "elementDefaultValue"})
-                assertNull(stateField(s, f), "state below the root retains " + f + " at depth " + (depth + 1));
+                assertNull("state below the root retains " + f + " at depth " + (depth + 1), stateField(s, f));
         }
-        assertTrue(depth >= 3, "the failed document should have left at least three states");
+        assertTrue("the failed document should have left at least three states", depth >= 3);
     }
 
     private static Object nextState(Object state) throws Exception {
