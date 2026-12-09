@@ -137,6 +137,10 @@ public abstract class TransducedAccessor<BeanT> {
         if(prop.id()==ID.IDREF)
             return new IDREFTransducedAccessorImpl(prop.getAccessor());
 
+        TransducedAccessor<T> primitive = PrimitiveFieldTransducedAccessor.create(xducer, prop.getAccessor());
+        if(primitive!=null)
+            return primitive;
+
         if(xducer.useNamespace())
             return new CompositeContextDependentTransducedAccessorImpl( context, xducer, prop.getAccessor() );
         else
@@ -201,6 +205,13 @@ public abstract class TransducedAccessor<BeanT> {
         public CompositeTransducedAccessorImpl(JAXBContextImpl context, Transducer<ValueT> xducer, Accessor<BeanT,ValueT> acc) {
             this.xducer = xducer;
             this.acc = acc;
+        }
+
+        /**
+         * The transducer that converts between the value and its lexical form.
+         */
+        public final Transducer<ValueT> getTransducer() {
+            return xducer;
         }
 
         @Override

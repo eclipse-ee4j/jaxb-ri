@@ -18,6 +18,7 @@ import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeElementPropertyInfo;
 import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeTypeRef;
 import org.glassfish.jaxb.runtime.v2.runtime.JAXBContextImpl;
 import org.glassfish.jaxb.runtime.v2.runtime.Name;
+import org.glassfish.jaxb.runtime.v2.runtime.Transducer;
 import org.glassfish.jaxb.runtime.v2.runtime.XMLSerializer;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.Accessor;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.TransducedAccessor;
@@ -74,17 +75,21 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
 
     @Override
     public void serializeBody(BeanT o, XMLSerializer w, Object outerPeer) throws SAXException, AccessorException, IOException, XMLStreamException {
-        boolean hasValue = xacc.hasValue(o);
+        Class valueType = acc.getValueType();
+        // a primitive always has a value; asking would read the property getter a second time
+        boolean hasValue = valueType.isPrimitive() || xacc.hasValue(o);
 
         Object obj = null;
 
-        try {
-            obj = acc.getUnadapted(o);
-        } catch (AccessorException ae) {
-            // noop
+        // xsiTypeNeeded() is always false for a primitive property, so don't read
+        // (and box) the value just to check it
+        if (!valueType.isPrimitive()) {
+            try {
+                obj = acc.getUnadapted(o);
+            } catch (AccessorException ae) {
+                // noop
+            }
         }
-
-        Class valueType = acc.getValueType();
 
         // check for different type than expected. If found, add xsi:type declaration
         if (xsiTypeNeeded(o, w, obj, valueType)) {
@@ -145,14 +150,18 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
 
     @Override
     public void buildChildElementUnmarshallers(UnmarshallerChain chain, QNameMap<ChildLoader> handlers) {
-        Loader l = new LeafPropertyLoader(xacc);
+        Loader l = acc.getValueType().isPrimitive()
+                ? new PrimitiveLeafLoader(xacc, acc, xacc instanceof TransducedAccessor.CompositeTransducedAccessorImpl<?, ?> c
+                        ? c.getTransducer() : null)
+                : new LeafPropertyLoader(xacc);
         if (defaultValue != null)
             l = new DefaultValueLoaderDecorator(l, defaultValue);
         if (nillable || chain.context.allNillable)
             l = new XsiNilLoader.Single(l, acc);
 
-        // LeafPropertyXsiLoader doesn't work well with nillable elements
-        if (improvedXsiTypeHandling)
+        // LeafPropertyXsiLoader doesn't work well with nillable elements.
+        // A primitive property cannot hold the value of another type, so xsi:type is ignored for it
+        if (improvedXsiTypeHandling && !acc.getValueType().isPrimitive())
             l = new LeafPropertyXsiLoader(l, xacc, acc);
 
         handlers.put(tagName, new ChildLoader(l, null));
@@ -170,5 +179,62 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
             return acc;
         else
             return null;
+    }
+
+    /**
+     * Loader for a primitive property, which {@link PropertyFactory#isLeaf} binds as a leaf.
+     *
+     * <p>
+     * Such properties used to be bound through the element node path, where a value that fails
+     * to convert leaves the bean receiving {@code null}, i.e. the primitive's default value, once
+     * the error has been reported and recovered from. Keep that outcome.
+     */
+    static final class PrimitiveLeafLoader extends Loader {
+        private final TransducedAccessor xacc;
+        private final Accessor acc;
+        /**
+         * Only for the generic accessor, whose parse() converts and calls the setter in one go:
+         * a RuntimeException thrown by a user's setter must not be taken for a conversion error,
+         * so the conversion and the setting are done apart, as the element node path did.
+         * {@code null} for any other accessor, in particular the primitive field accessors, whose
+         * set cannot throw one.
+         */
+        private final Transducer xducer;
+
+        PrimitiveLeafLoader(TransducedAccessor xacc, Accessor acc, Transducer xducer) {
+            super(true);
+            this.xacc = xacc;
+            this.acc = acc;
+            this.xducer = xducer;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public void text(UnmarshallingContext.State state, CharSequence text) throws SAXException {
+            if (xducer == null) {
+                try {
+                    xacc.parse(state.getPrev().getTarget(), text);
+                } catch (AccessorException e) {
+                    handleGenericException(e, true);
+                } catch (RuntimeException e) {
+                    handleParseConversionException(state, e);
+                    acc.receive(state.getPrev(), null);
+                } catch (IllegalAccessError e) {
+                    handleGenericError(e);
+                }
+                return;
+            }
+            Object value = null;
+            try {
+                value = xducer.parse(text);
+            } catch (AccessorException e) {
+                handleGenericException(e, true);
+            } catch (RuntimeException e) {
+                handleParseConversionException(state, e);
+            }
+            // received right here, not at the end of the element: text split by a child element
+            // sets the property for each piece, as the boxed leaf loader already does
+            acc.receive(state.getPrev(), value);
+        }
     }
 }
