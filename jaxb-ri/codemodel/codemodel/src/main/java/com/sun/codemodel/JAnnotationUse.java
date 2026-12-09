@@ -41,10 +41,6 @@ public final class JAnnotationUse extends JAnnotationValue {
         this.clazz = clazz;
     }
 
-    public static JAnnotationUse _new(JClass clazz) {
-        return new JAnnotationUse(clazz);
-    }
-
     public JClass getAnnotationClass() {
         return clazz;
     }
