@@ -35,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -182,5 +183,46 @@ public class StateReuseTest {
         assertNotNull(LEAF_STATES.get(0));
         assertSame(LEAF_STATES.get(0), LEAF_STATES.get(1));
         assertSame(LEAF_STATES.get(0), LEAF_STATES.get(2));
+    }
+
+    /**
+     * A document abandoned part way (here by an exception in a callback, at the third level) must
+     * not leave its objects reachable from the states below the root once the next document has
+     * been unmarshalled, even when that document is shallower than the failed one.
+     */
+    @Test
+    public void failedDocumentIsNotRetainedByLaterShallowerDocument() throws Exception {
+        JAXBContext ctx = JAXBContext.newInstance(Top.class);
+        Unmarshaller u = ctx.createUnmarshaller();
+        u.setListener(new Unmarshaller.Listener() {
+            @Override
+            public void beforeUnmarshal(Object target, Object parent) {
+                if (target instanceof Leaf)
+                    throw new IllegalStateException("abort at depth 3");
+            }
+        });
+        String deep = "<top><mid><leaf><value>1</value></leaf></mid></top>";
+        assertThrows(Exception.class,
+                () -> u.unmarshal(XMLInputFactory.newFactory().createXMLStreamReader(new StringReader(deep))));
+        u.setListener(null);
+        assertNotNull(u.unmarshal(XMLInputFactory.newFactory().createXMLStreamReader(new StringReader("<top/>"))));
+
+        Object state = stateField(u.getClass().getField("coordinator").get(u), "root");
+        int depth = 0;
+        for (Object s = nextState(state); s != null; s = nextState(s), depth++) {
+            for (String f : new String[] {"loader", "receiver", "intercepter", "target", "backup", "elementDefaultValue"})
+                assertNull(stateField(s, f), "state below the root retains " + f + " at depth " + (depth + 1));
+        }
+        assertTrue(depth >= 3, "the failed document should have left at least three states");
+    }
+
+    private static Object nextState(Object state) throws Exception {
+        return stateField(state, "next");
+    }
+
+    private static Object stateField(Object o, String name) throws Exception {
+        java.lang.reflect.Field f = o.getClass().getDeclaredField(name);
+        f.setAccessible(true);
+        return f.get(o);
     }
 }

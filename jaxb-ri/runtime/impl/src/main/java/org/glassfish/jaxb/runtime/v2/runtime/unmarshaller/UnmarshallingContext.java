@@ -530,6 +530,10 @@ public final class UnmarshallingContext extends Coordinator
         // reset the object
         result = null;
         current = root;
+        // a previous document may have been abandoned part way (parse error, exception in a
+        // callback) with states still holding its objects; master dropped those with each pop
+        for (State s = root.next; s != null; s = s.next)
+            s.recycle();
 
         patchersLen=0;
         aborted = false;
