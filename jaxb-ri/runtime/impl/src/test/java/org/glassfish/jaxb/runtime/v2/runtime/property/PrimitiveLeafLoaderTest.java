@@ -12,9 +12,7 @@ package org.glassfish.jaxb.runtime.v2.runtime.property;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Unmarshaller;
-import jakarta.xml.bind.annotation.XmlAccessType;
-import jakarta.xml.bind.annotation.XmlAccessorType;
-import jakarta.xml.bind.annotation.XmlRootElement;
+import org.glassfish.jaxb.runtime.v2.runtime.PrimitiveElementTest;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.Accessor;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.DefaultTransducedAccessor;
 import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.UnmarshallingContext;
@@ -31,20 +29,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The loader of a primitive property bound through a primitive field accessor converts and sets in
  * one call. A real field cannot be made to fail with an IllegalAccessError, so a stub accessor
- * stands in for it.
+ * stands in for it. The bean is taken from PrimitiveElementTest because the model package of this
+ * test is not open to JAXB.
  */
 public class PrimitiveLeafLoaderTest {
-
-    @XmlRootElement(name = "r")
-    @XmlAccessorType(XmlAccessType.FIELD)
-    public static class R {
-        public int i;
-    }
 
     @Test
     public void illegalAccessFromAFieldAccessorIsReportedNotThrown() throws Exception {
         AtomicReference<Throwable> thrown = new AtomicReference<>();
-        Unmarshaller u = JAXBContext.newInstance(R.class).createUnmarshaller();
+        Unmarshaller u = JAXBContext.newInstance(PrimitiveElementTest.R.class).createUnmarshaller();
         u.setListener(new Unmarshaller.Listener() {
             @Override
             public void beforeUnmarshal(Object target, Object parent) {
