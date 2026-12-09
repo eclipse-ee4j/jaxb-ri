@@ -11,13 +11,13 @@
 package org.glassfish.jaxb.runtime;
 
 import org.glassfish.jaxb.core.WhiteSpaceProcessor;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 /**
  * The fast paths of {@link DatatypeConverterImpl#_parseDouble} and
@@ -58,7 +58,7 @@ public class NumericParseTest {
     private static String outcome(java.util.concurrent.Callable<Object> c) {
         try {
             Object v = c.call();
-            if (v instanceof Double d) return "double:" + Long.toHexString(Double.doubleToRawLongBits(d));
+            if (v instanceof Double) return "double:" + Long.toHexString(Double.doubleToRawLongBits((Double) v));
             return String.valueOf(v);
         } catch (NumberFormatException e) {
             return "NumberFormatException";
@@ -68,15 +68,15 @@ public class NumericParseTest {
     }
 
     private static void checkDouble(String text) {
-        assertEquals(outcome(() -> referenceDouble(text)), outcome(() -> DatatypeConverterImpl._parseDouble(text)), text);
-        assertEquals(outcome(() -> referenceDouble(text)),
-                outcome(() -> DatatypeConverterImpl._parseDouble(new StringBuilder(text))), text);
+        assertEquals(text, outcome(() -> referenceDouble(text)), outcome(() -> DatatypeConverterImpl._parseDouble(text)));
+        assertEquals(text, outcome(() -> referenceDouble(text)),
+                outcome(() -> DatatypeConverterImpl._parseDouble(new StringBuilder(text))));
     }
 
     private static void checkLong(String text) {
-        assertEquals(outcome(() -> referenceLong(text)), outcome(() -> DatatypeConverterImpl._parseLong(text)), text);
-        assertEquals(outcome(() -> referenceLong(text)),
-                outcome(() -> DatatypeConverterImpl._parseLong(new StringBuilder(text))), text);
+        assertEquals(text, outcome(() -> referenceLong(text)), outcome(() -> DatatypeConverterImpl._parseLong(text)));
+        assertEquals(text, outcome(() -> referenceLong(text)),
+                outcome(() -> DatatypeConverterImpl._parseLong(new StringBuilder(text))));
     }
 
     @Test
@@ -158,25 +158,25 @@ public class NumericParseTest {
 
     private static void assertFastDouble(String text, double expected) {
         double actual = DatatypeConverterImpl._parseDouble(new Probe(text, true));
-        assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual), text);
+        assertEquals(text, Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual));
     }
 
     private static void assertFastLong(String text, long expected) {
-        assertEquals(expected, DatatypeConverterImpl._parseLong(new Probe(text, true)), text);
+        assertEquals(text, expected, DatatypeConverterImpl._parseLong(new Probe(text, true)));
     }
 
     /** Inputs without surrounding whitespace, so the general path calls toString() exactly once. */
     private static void assertGeneralDouble(String text, double expected) {
         Probe p = new Probe(text, false);
         double actual = DatatypeConverterImpl._parseDouble(p);
-        assertEquals(Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual), text);
-        assertEquals(1, p.toStringCalls.get(), text);
+        assertEquals(text, Double.doubleToRawLongBits(expected), Double.doubleToRawLongBits(actual));
+        assertEquals(text, 1, p.toStringCalls.get());
     }
 
     private static void assertGeneralLong(String text, long expected) {
         Probe p = new Probe(text, false);
-        assertEquals(expected, DatatypeConverterImpl._parseLong(p), text);
-        assertEquals(1, p.toStringCalls.get(), text);
+        assertEquals(text, expected, DatatypeConverterImpl._parseLong(p));
+        assertEquals(text, 1, p.toStringCalls.get());
     }
 
     @Test
@@ -266,13 +266,13 @@ public class NumericParseTest {
     public void guardInvalidInputsAreRejectedByGeneralPath() {
         for (String s : new String[] {"", ".", "-", "+", "1e", "abc", "1.2.3", "--1"}) {
             Probe p = new Probe(s, false);
-            assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseDouble(p), s);
-            assertEquals(1, p.toStringCalls.get(), s);
+            assertThrows(s, NumberFormatException.class, () -> DatatypeConverterImpl._parseDouble(p));
+            assertEquals(s, 1, p.toStringCalls.get());
         }
         for (String s : new String[] {"", "-", "+", "1.0", "1e3", "12a", "--1"}) {
             Probe p = new Probe(s, false);
-            assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseLong(p), s);
-            assertEquals(1, p.toStringCalls.get(), s);
+            assertThrows(s, NumberFormatException.class, () -> DatatypeConverterImpl._parseLong(p));
+            assertEquals(s, 1, p.toStringCalls.get());
         }
         assertThrows(NumberFormatException.class, () -> DatatypeConverterImpl._parseLong(new Probe("+-1", false)));
     }
