@@ -15,11 +15,13 @@ import org.glassfish.jaxb.runtime.api.AccessorException;
 import org.glassfish.jaxb.core.v2.model.core.ID;
 import org.glassfish.jaxb.core.v2.model.core.PropertyKind;
 import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeElementPropertyInfo;
+import org.glassfish.jaxb.runtime.v2.model.impl.RuntimeModelBuilder;
 import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeTypeRef;
 import org.glassfish.jaxb.runtime.v2.runtime.JAXBContextImpl;
 import org.glassfish.jaxb.runtime.v2.runtime.Name;
 import org.glassfish.jaxb.runtime.v2.runtime.XMLSerializer;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.Accessor;
+import org.glassfish.jaxb.runtime.v2.runtime.Transducer;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.TransducedAccessor;
 import org.glassfish.jaxb.runtime.v2.util.QNameMap;
 import jakarta.xml.bind.JAXBElement;
@@ -44,10 +46,11 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
     private final TransducedAccessor<BeanT> xacc;
     private final boolean improvedXsiTypeHandling;
     private final boolean idRef;
+    private final RuntimeTypeRef ref;
 
     public SingleElementLeafProperty(JAXBContextImpl context, RuntimeElementPropertyInfo prop) {
         super(context, prop);
-        RuntimeTypeRef ref = prop.getTypes().get(0);
+        ref = prop.getTypes().get(0);
         tagName = context.nameBuilder.createElementName(ref.getTagName());
         assert tagName != null;
         nillable = ref.isNillable();
@@ -75,7 +78,7 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
     @Override
     public void serializeBody(BeanT o, XMLSerializer w, Object outerPeer) throws SAXException, AccessorException, IOException, XMLStreamException {
         Class valueType = acc.getValueType();
-        // a primitive always has a value; asking would read the getter once more than master does
+        // a primitive always has a value; asking would read the property getter a second time
         boolean hasValue = valueType.isPrimitive() || xacc.hasValue(o);
 
         Object obj = null;
@@ -150,7 +153,7 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
     @Override
     public void buildChildElementUnmarshallers(UnmarshallerChain chain, QNameMap<ChildLoader> handlers) {
         Loader l = acc.getValueType().isPrimitive()
-                ? new PrimitiveLeafLoader(xacc, acc)
+                ? new PrimitiveLeafLoader(xacc, acc, ref)
                 : new LeafPropertyLoader(xacc);
         if (defaultValue != null)
             l = new DefaultValueLoaderDecorator(l, defaultValue);
@@ -190,25 +193,47 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
     private static final class PrimitiveLeafLoader extends Loader {
         private final TransducedAccessor xacc;
         private final Accessor acc;
+        /**
+         * Only for the generic accessor, whose parse() converts and calls the setter in one go:
+         * a RuntimeException thrown by a user's setter must not be taken for a conversion error,
+         * so the conversion and the setting are done apart, as the element node path did.
+         * {@code null} for the primitive field accessors, whose set cannot throw one.
+         */
+        private final Transducer xducer;
 
-        PrimitiveLeafLoader(TransducedAccessor xacc, Accessor acc) {
+        PrimitiveLeafLoader(TransducedAccessor xacc, Accessor acc, RuntimeTypeRef ref) {
             super(true);
             this.xacc = xacc;
             this.acc = acc;
+            this.xducer = xacc instanceof TransducedAccessor.CompositeTransducedAccessorImpl
+                    ? RuntimeModelBuilder.createTransducer(ref) : null;
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void text(UnmarshallingContext.State state, CharSequence text) throws SAXException {
-            Object bean = state.getPrev().getTarget();
+            if (xducer == null) {
+                try {
+                    xacc.parse(state.getPrev().getTarget(), text);
+                } catch (AccessorException e) {
+                    handleGenericException(e, true);
+                } catch (RuntimeException e) {
+                    handleParseConversionException(state, e);
+                    acc.receive(state.getPrev(), null);
+                } catch (IllegalAccessError e) {
+                    handleGenericError(e);
+                }
+                return;
+            }
+            Object value = null;
             try {
-                xacc.parse(bean, text);
+                value = xducer.parse(text);
             } catch (AccessorException e) {
                 handleGenericException(e, true);
             } catch (RuntimeException e) {
                 handleParseConversionException(state, e);
-                acc.receive(state.getPrev(), null);
             }
+            acc.receive(state.getPrev(), value);
         }
     }
 }

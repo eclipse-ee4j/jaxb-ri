@@ -121,7 +121,7 @@ public abstract class PropertyFactory {
             return true;
 
         // A single-valued primitive property is bound to the built-in leaf of its wrapper type
-        // (int -> Integer, ...). A primitive cannot hold a subtype, so the xsi:type-capable node
+        // (int -> Integer, ...). A primitive cannot hold a subtype, so the element node
         // path brings nothing but per-value boxing, cycle detection and namespace bookkeeping.
         return !info.isCollection()
                 && individualType instanceof Class<?> c && c.isPrimitive()

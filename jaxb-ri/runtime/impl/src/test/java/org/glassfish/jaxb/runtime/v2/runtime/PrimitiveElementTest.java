@@ -12,6 +12,7 @@ package org.glassfish.jaxb.runtime.v2.runtime;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.UnmarshalException;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
@@ -20,16 +21,24 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlSeeAlso;
 import jakarta.xml.bind.annotation.XmlType;
 import jakarta.xml.bind.annotation.XmlValue;
+import org.glassfish.jaxb.runtime.AccessorFactory;
+import org.glassfish.jaxb.runtime.XmlAccessorFactory;
+import org.glassfish.jaxb.runtime.api.JAXBRIContext;
 import org.glassfish.jaxb.runtime.v2.runtime.property.Property;
+import org.glassfish.jaxb.runtime.v2.runtime.reflect.Accessor;
 import org.junit.jupiter.api.Test;
 
 import javax.xml.stream.XMLInputFactory;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -140,9 +149,10 @@ public class PrimitiveElementTest {
     }
 
     /**
-     * Marshalling a primitive leaf property reads its getter once, as master does: no hasValue
-     * (a primitive always has a value) and no read for the xsi:type check, which can never be needed.
-     * The boxed property is read three times (hasValue, xsi:type check, write) on master too.
+     * Marshalling a primitive leaf property reads its getter once, as the element node path did
+     * before primitive elements were bound as leaves: no hasValue (a primitive always has a value)
+     * and no read for the xsi:type check, which can never be needed. The boxed Integer leaf
+     * (hasValue, xsi:type check, write: three reads) is unchanged by this.
      */
     @Test
     public void primitiveGetterIsReadOnceWhenMarshalling() throws Exception {
@@ -156,5 +166,63 @@ public class PrimitiveElementTest {
         assertEquals("<g><b>1</b><p>1</p></g>", w.toString());
         assertEquals(1, Getters.primitiveReads);
         assertEquals(3, Getters.boxedReads);
+    }
+
+    @XmlRootElement(name = "s")
+    @XmlAccessorType(XmlAccessType.PROPERTY)
+    public static class Strict {
+        static int setterCalls;
+        private int age;
+        public int getAge() { return age; }
+        public void setAge(int x) {
+            setterCalls++;
+            if (x < 0) throw new IllegalArgumentException("negative age");
+            age = x;
+        }
+    }
+
+    /**
+     * An exception thrown by the user's setter is not a conversion error: it must reach the caller,
+     * and the setter must not be called a second time with the default value.
+     */
+    @Test
+    public void exceptionFromASetterIsNotAConversionError() throws Exception {
+        Unmarshaller u = JAXBContext.newInstance(Strict.class).createUnmarshaller();
+        u.setEventHandler(e -> true);
+        Strict.setterCalls = 0;
+        assertThrows(IllegalArgumentException.class, () -> u.unmarshal(new StringReader("<s><age>-1</age></s>")));
+        assertEquals(1, Strict.setterCalls);
+    }
+
+    public static class FailingAccessors implements AccessorFactory {
+        @Override
+        public Accessor createFieldAccessor(Class bean, Field f, boolean readOnly) {
+            return new Accessor.FieldReflection(f, readOnly);
+        }
+
+        @Override
+        public Accessor createPropertyAccessor(Class bean, Method getter, Method setter) {
+            return new Accessor<Object, Integer>(int.class) {
+                @Override public Integer get(Object o) { return 0; }
+                @Override public void set(Object o, Integer v) { throw new IllegalAccessError("no access"); }
+            };
+        }
+    }
+
+    @XmlRootElement(name = "f")
+    @XmlAccessorType(XmlAccessType.PROPERTY)
+    @XmlAccessorFactory(FailingAccessors.class)
+    public static class Inaccessible {
+        public int getV() { return 0; }
+        public void setV(int x) { }
+    }
+
+    /** An IllegalAccessError from the accessor is reported as an UnmarshalException, not thrown as an Error. */
+    @Test
+    public void illegalAccessIsReportedAsUnmarshalException() throws Exception {
+        JAXBContext c = JAXBContext.newInstance(new Class[] {Inaccessible.class},
+                Map.of(JAXBRIContext.XMLACCESSORFACTORY_SUPPORT, true));
+        Unmarshaller u = c.createUnmarshaller();
+        assertThrows(UnmarshalException.class, () -> u.unmarshal(new StringReader("<f><v>1</v></f>")));
     }
 }

@@ -66,7 +66,7 @@ abstract class PrimitiveFieldTransducedAccessor<BeanT> extends DefaultTransduced
         if (type == float.class) return new FloatField<>(f);
         if (type == short.class) return new ShortField<>(f);
         if (type == byte.class) return new ByteField<>(f);
-        return null;    // char has no built-in transducer
+        return null;    // char (Character's secondary, xs:unsignedShort transducer) keeps the generic accessor
     }
 
     private static Class<?> box(Class<?> primitive) {

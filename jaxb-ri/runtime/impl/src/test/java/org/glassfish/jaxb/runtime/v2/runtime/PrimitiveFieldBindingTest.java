@@ -34,7 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Primitive fields bound through the built-in conversions must unmarshal, report errors and
  * marshal exactly like the same properties bound through getters and setters, which always use
- * the generic (boxing) accessor.
+ * the generic (boxing) accessor. This is an equivalence test: it guards the behaviour of both bindings,
+ * and does not fail by itself if one accessor is replaced by the other. That the primitive accessor is
+ * selected is checked by PrimitiveFieldTransducedAccessorTest.
  */
 public class PrimitiveFieldBindingTest {
 
