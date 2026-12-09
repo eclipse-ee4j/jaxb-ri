@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Primitive fields bound through the built-in conversions must unmarshal, report errors and
@@ -141,6 +142,33 @@ public class PrimitiveFieldBindingTest {
     public void fieldsBehaveLikeProperties() throws Exception {
         for (String doc : DOCS) {
             assertEquals(run(Props.class, doc), run(Fields.class, doc), doc);
+        }
+    }
+
+    @XmlRootElement(name = "r")
+    @XmlAccessorType(XmlAccessType.FIELD)
+    public static class AnySimpleField {
+        @XmlElement @XmlSchemaType(name = "anySimpleType") public int a;
+    }
+
+    @XmlRootElement(name = "r")
+    @XmlAccessorType(XmlAccessType.PROPERTY)
+    public static class AnySimpleProp {
+        private int a;
+        @XmlElement @XmlSchemaType(name = "anySimpleType") public int getA() { return a; }
+        public void setA(int x) { a = x; }
+    }
+
+    /** xs:anySimpleType on a primitive keeps working: it is not bound as a leaf property. */
+    @Test
+    public void anySimpleTypeOnAPrimitive() throws Exception {
+        for (Class<?> c : new Class<?>[] {AnySimpleField.class, AnySimpleProp.class}) {
+            JAXBContext ctx = JAXBContext.newInstance(c);
+            Object o = ctx.createUnmarshaller().unmarshal(new StringReader("<r><a>5</a></r>"));
+            StringWriter w = new StringWriter();
+            ctx.createMarshaller().marshal(o, w);
+            assertTrue(w.toString().contains("<a>5</a>"), c.getSimpleName() + ": " + w);
+            assertEquals(5, o instanceof AnySimpleField f ? f.a : ((AnySimpleProp) o).getA(), c.getSimpleName());
         }
     }
 }

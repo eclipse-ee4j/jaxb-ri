@@ -168,6 +168,10 @@ public class PrimitiveElementTest {
         assertEquals(3, Getters.boxedReads);
     }
 
+    public static class SetterRejected extends RuntimeException {
+        SetterRejected(String m) { super(m); }
+    }
+
     @XmlRootElement(name = "s")
     @XmlAccessorType(XmlAccessType.PROPERTY)
     public static class Strict {
@@ -176,7 +180,7 @@ public class PrimitiveElementTest {
         public int getAge() { return age; }
         public void setAge(int x) {
             setterCalls++;
-            if (x < 0) throw new IllegalArgumentException("negative age");
+            if (x < 0) throw new SetterRejected("negative age");
             age = x;
         }
     }
@@ -190,7 +194,7 @@ public class PrimitiveElementTest {
         Unmarshaller u = JAXBContext.newInstance(Strict.class).createUnmarshaller();
         u.setEventHandler(e -> true);
         Strict.setterCalls = 0;
-        assertThrows(IllegalArgumentException.class, () -> u.unmarshal(new StringReader("<s><age>-1</age></s>")));
+        assertThrows(SetterRejected.class, () -> u.unmarshal(new StringReader("<s><age>-1</age></s>")));
         assertEquals(1, Strict.setterCalls);
     }
 
@@ -223,6 +227,11 @@ public class PrimitiveElementTest {
         JAXBContext c = JAXBContext.newInstance(new Class[] {Inaccessible.class},
                 Map.of(JAXBRIContext.XMLACCESSORFACTORY_SUPPORT, true));
         Unmarshaller u = c.createUnmarshaller();
-        assertThrows(UnmarshalException.class, () -> u.unmarshal(new StringReader("<f><v>1</v></f>")));
+        UnmarshalException e = assertThrows(UnmarshalException.class,
+                () -> u.unmarshal(new StringReader("<f><v>1</v></f>")));
+        StringBuilder chain = new StringBuilder();
+        for (Throwable t = e; t != null; t = t.getCause() != null ? t.getCause() : (t instanceof UnmarshalException ue ? ue.getLinkedException() : null))
+            chain.append(t.getMessage()).append('|');
+        assertTrue(chain.toString().contains("no access"), chain.toString());
     }
 }

@@ -14,14 +14,14 @@ package org.glassfish.jaxb.runtime.v2.runtime.property;
 import org.glassfish.jaxb.runtime.api.AccessorException;
 import org.glassfish.jaxb.core.v2.model.core.ID;
 import org.glassfish.jaxb.core.v2.model.core.PropertyKind;
-import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeElementPropertyInfo;
 import org.glassfish.jaxb.runtime.v2.model.impl.RuntimeModelBuilder;
+import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeElementPropertyInfo;
 import org.glassfish.jaxb.runtime.v2.model.runtime.RuntimeTypeRef;
 import org.glassfish.jaxb.runtime.v2.runtime.JAXBContextImpl;
 import org.glassfish.jaxb.runtime.v2.runtime.Name;
+import org.glassfish.jaxb.runtime.v2.runtime.Transducer;
 import org.glassfish.jaxb.runtime.v2.runtime.XMLSerializer;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.Accessor;
-import org.glassfish.jaxb.runtime.v2.runtime.Transducer;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.TransducedAccessor;
 import org.glassfish.jaxb.runtime.v2.util.QNameMap;
 import jakarta.xml.bind.JAXBElement;
@@ -197,7 +197,8 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
          * Only for the generic accessor, whose parse() converts and calls the setter in one go:
          * a RuntimeException thrown by a user's setter must not be taken for a conversion error,
          * so the conversion and the setting are done apart, as the element node path did.
-         * {@code null} for the primitive field accessors, whose set cannot throw one.
+         * {@code null} for any other accessor, in particular the primitive field accessors, whose
+         * set cannot throw one.
          */
         private final Transducer xducer;
 
@@ -233,6 +234,8 @@ final class SingleElementLeafProperty<BeanT> extends PropertyImpl<BeanT> {
             } catch (RuntimeException e) {
                 handleParseConversionException(state, e);
             }
+            // received right here, not at the end of the element: text split by a child element
+            // sets the property for each piece, as the boxed leaf loader already does
             acc.receive(state.getPrev(), value);
         }
     }
