@@ -287,6 +287,8 @@ public final class UnmarshallingContext extends Coordinator
             nil = false;
             State n = next;
             n.numNsDecl = nsLen;
+            // like a newly constructed State, the child starts in its parent's mode
+            n.mixed = mixed;
             current = n;
         }
 
@@ -303,7 +305,25 @@ public final class UnmarshallingContext extends Coordinator
             elementDefaultValue = null;
             target = null;
             current = prev;
-            next = null;
+            // Keep the child state for the next element at this depth instead of dropping it,
+            // which used to cost one State allocation per element that has children.
+            // It is reset to what a newly constructed State would hold.
+            // Retention: one State per level of the deepest document seen so far stays reachable
+            // from this context for as long as the Unmarshaller does; their fields are cleared
+            // here and in startDocument().
+            if (next != null)
+                next.recycle();
+        }
+
+        private void recycle() {
+            loader = null;
+            receiver = null;
+            intercepter = null;
+            target = null;
+            backup = null;
+            elementDefaultValue = null;
+            nil = false;
+            mixed = false;
         }
 
         public boolean isMixed() {
@@ -506,6 +526,13 @@ public final class UnmarshallingContext extends Coordinator
         this.environmentNamespaceContext = nsContext;
         // reset the object
         result = null;
+        // pop() keeps the states below it, so a document abandoned part way (parse error,
+        // exception in a callback) can leave states holding its objects that a shallower next
+        // document would never reach. Only the states down to the one current at the abort can
+        // be dirty (deeper ones were cleared by pop()), and after a complete document
+        // current is the root, so this costs nothing.
+        for (State s = current; s != root; s = s.prev)
+            s.recycle();
         current = root;
 
         patchersLen=0;
