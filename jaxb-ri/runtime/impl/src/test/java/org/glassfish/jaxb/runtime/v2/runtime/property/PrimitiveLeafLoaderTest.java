@@ -11,18 +11,19 @@
 package org.glassfish.jaxb.runtime.v2.runtime.property;
 
 import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.UnmarshalException;
 import jakarta.xml.bind.Unmarshaller;
 import org.glassfish.jaxb.runtime.v2.runtime.PrimitiveElementTest;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.Accessor;
 import org.glassfish.jaxb.runtime.v2.runtime.reflect.DefaultTransducedAccessor;
 import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.UnmarshallingContext;
 import org.junit.jupiter.api.Test;
-import org.xml.sax.SAXException;
 
 import java.io.StringReader;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -57,8 +58,12 @@ public class PrimitiveLeafLoaderTest {
                 }
             }
         });
-        u.unmarshal(new StringReader("<r><i>1</i></r>"));
-        assertNotNull(thrown.get(), "the error must be reported as an event, which stops the unmarshal");
-        assertTrue(thrown.get() instanceof SAXException, String.valueOf(thrown.get()));
+        UnmarshalException e = assertThrows(UnmarshalException.class,
+                () -> u.unmarshal(new StringReader("<r><i>1</i></r>")));
+        assertNull(thrown.get(), "the loader must not let the error escape as an Error: " + thrown.get());
+        StringBuilder chain = new StringBuilder();
+        for (Throwable t = e; t != null; t = t.getCause() != null ? t.getCause() : (t instanceof UnmarshalException ue ? ue.getLinkedException() : null))
+            chain.append(t.getMessage()).append('|');
+        assertTrue(chain.toString().contains("no access"), chain.toString());
     }
 }
