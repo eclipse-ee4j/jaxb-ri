@@ -14,6 +14,7 @@ import org.glassfish.jaxb.core.marshaller.CharacterEscapeHandler;
 import org.glassfish.jaxb.core.marshaller.NoEscapeHandler;
 import org.glassfish.jaxb.runtime.v2.runtime.JAXBContextImpl;
 import org.glassfish.jaxb.runtime.v2.runtime.XMLSerializer;
+import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.Base64Data;
 import org.xml.sax.SAXException;
 
 import javax.xml.stream.XMLStreamException;
@@ -143,6 +144,15 @@ public class XMLStreamWriterOutput extends XmlOutputAbstractImpl {
     public void text(Pcdata value, boolean needsSeparatingWhitespace) throws IOException, SAXException, XMLStreamException {
         if(needsSeparatingWhitespace)
             out.writeCharacters(" ");
+
+        if (value instanceof Base64Data) {
+            Base64Data b64d = (Base64Data) value;
+            if (!b64d.hasData()) {
+                // binary data from a DataHandler: encode it as it is read
+                b64d.writeTo(out);
+                return;
+            }
+        }
 
         int len = value.length();
         if(len <buf.length) {

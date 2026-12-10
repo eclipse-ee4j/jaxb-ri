@@ -10,8 +10,10 @@
 
 package org.glassfish.jaxb.runtime.v2.runtime.output;
 
+import org.glassfish.jaxb.core.marshaller.XMLWriter;
 import org.glassfish.jaxb.runtime.util.AttributesImpl;
 import org.glassfish.jaxb.runtime.v2.runtime.XMLSerializer;
+import org.glassfish.jaxb.runtime.v2.runtime.unmarshaller.Base64Data;
 import org.xml.sax.ContentHandler;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.LocatorImpl;
@@ -35,6 +37,8 @@ public class SAXOutput extends XmlOutputAbstractImpl {
     private String elementNsUri,elementLocalName,elementQName;
 
     private char[] buf = new char[256];
+
+    private static final char[] SPACE = {' '};
 
     private final AttributesImpl atts = new AttributesImpl();
 
@@ -148,6 +152,19 @@ public class SAXOutput extends XmlOutputAbstractImpl {
 
     @Override
     public void text(Pcdata value, boolean needsSP) throws IOException, SAXException, XMLStreamException {
+        if (value instanceof Base64Data) {
+            Base64Data b64d = (Base64Data) value;
+            if (!b64d.hasData() && out instanceof XMLWriter) {
+                // binary data from a DataHandler written to a character stream:
+                // encode it as it is read. Other handlers, such as the DOM builder,
+                // keep getting the text in a single characters() call.
+                if (needsSP) {
+                    out.characters(SPACE, 0, 1);
+                }
+                b64d.writeTo(out);
+                return;
+            }
+        }
         int vlen = value.length();
         if(buf.length<=vlen) {
             buf = new char[Math.max(buf.length*2,vlen+1)];

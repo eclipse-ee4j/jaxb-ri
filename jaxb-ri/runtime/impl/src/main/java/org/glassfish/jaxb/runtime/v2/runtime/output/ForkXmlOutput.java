@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -92,6 +93,10 @@ public final class ForkXmlOutput extends XmlOutputAbstractImpl {
 
     @Override
     public void text(Pcdata value, boolean needsSeparatingWhitespace) throws IOException, SAXException, XMLStreamException {
+        // When validating against a schema, lhs is a SAXOutput feeding the validator,
+        // which reads binary data from a DataHandler as a whole (see SAXOutput.text).
+        // That keeps the data in the Base64Data, so rhs writes the same bytes without
+        // reading the DataHandler a second time, which a one-shot stream would not allow.
         lhs.text(value,needsSeparatingWhitespace);
         rhs.text(value,needsSeparatingWhitespace);
     }
