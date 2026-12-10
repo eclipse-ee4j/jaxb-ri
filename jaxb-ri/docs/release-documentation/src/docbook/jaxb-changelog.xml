@@ -25,6 +25,49 @@
     <title>Changelog</title>
 
     <para>The &binding.impl.name; 4.x meets the requirements of the Jakarta XML Binding 4.x specifications.</para>
+    <section xml:id="a-4-1-0">
+        <title>Changes in 4.1.0 - initial release for <link xlink:href="https://jakarta.ee/">Jakarta EE 12</link></title>
+        <para>JAXB RI 4.1.0 raises the minimum Java requirement to Java SE 170.
+            It also removes deprecated XJC APIs and legacy implementation code,
+            and updates its Jakarta API dependencies.</para>
+        <itemizedlist>
+            <listitem><para>Requirements and compatibility:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1919">#1919</link>: Require Java SE 17 or newer
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/2078">#2078</link>: Require Maven 3.9.0 or newer to build JAXB RI
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1929">#1929</link>: Remove support for the Java SecurityManager
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>API changes:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1861">#1861</link>: Remove deprecated XJC API classes that have been moved to the JXC API
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>Runtime improvements:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1943">#1943</link>: Remove the obsolete bytecode-injection-based <code>reflect.opt</code> implementation
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>API dependency updates:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/93d0ffef94c403eb8a386c9a41f55bb4374e1900">Commit</link>: Integrate Jakarta XML Binding API 4.1.0-M2 and Jakarta Activation API 2.2.0-M3
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+        </itemizedlist>
+    </section>
+
     <section xml:id="a-4-0-10">
         <title>Changes between 4.0.9 and 4.0.10</title>
         <para>This release includes several bug fixes improving marshalling,
