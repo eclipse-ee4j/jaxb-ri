@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
+    Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
     Copyright (c) 2012, 2024 Oracle and/or its affiliates. All rights reserved.
 
     This program and the accompanying materials are made available under the
@@ -24,6 +25,281 @@
     <title>Changelog</title>
 
     <para>The &binding.impl.name; 4.x meets the requirements of the Jakarta XML Binding 4.x specifications.</para>
+    <section xml:id="a-4-0-10">
+        <title>Changes between 4.0.9 and 4.0.10</title>
+        <para>This release includes several bug fixes improving marshalling,
+            unmarshalling, validation, and XML Schema datatype handling.
+            It strengthens XML parser security and improves performance by
+            reducing allocations and optimizing UTF-8 output. The release
+            also updates OSGi bundle metadata of TXW2.
+        </para>
+        <itemizedlist>
+            <listitem><para>Bug fixes:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1027">#1027</link>: Support <code>@XmlElementRef</code> referencing elements with simple content
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1100">#1100</link>: Release references to previously unmarshalled objects in all unmarshal paths
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1191">#1191</link>: Preserve the sign and correct zero-padding when marshalling negative <code>XMLGregorianCalendar</code> years
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1007">#1007</link>: Report IDREF references to objects without an ID as validation events instead of throwing a <code>NullPointerException</code>
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1885">#1885</link>: Report attribute conversion errors as validation events
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1939">#1939</link>: Correct error counter handling during unmarshalling
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1996">#1996</link>: Make the TransformerFactory cache class-loader aware to prevent class-loading conflicts
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2005">#2005</link>: Replace the Boolean-keyed weak map in XmlFactory to support JDK 28 value types
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2047">#2047</link>: Fix an invalid MessageFormat pattern in the German XJC resource bundle
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1285">#1285</link>: Fix incorrect code generation by the <code>-Xpropertyaccessors</code> XJC plugin
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/c58232fff4a9ee331ae568a369966f176a7eb226">Commit</link>: Reject out-of-range values when parsing XML Schema integer types
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/418784019c7924c1bc254abcb424e514b23e1959">Commit</link>: Reject exponent notation when parsing XML Schema decimal values
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/fc15d29e9f788c36001b308cf69ec4b41bac9cd2">Commit</link>: Avoid class initialization when unmarshalling <code>java.lang.Class</code> values
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>Security improvements:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2013">#2013</link>: Harden XML parser configuration by disabling DOCTYPE declarations and external entity and DTD processing when secure processing is enabled
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/c0a1c18dca987c5c540a21a15d61062422a49258">Commit</link>: Add JAXP-compatible external schema access restrictions to XSOM, configurable through <code>setAccessExternalSchema()</code> and the <code>javax.xml.accessExternalSchema</code> property
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>Performance improvements:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2022">#2022</link>: Escape and encode UTF-8 output in a single pass when using the default escape handler
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2023">#2023</link>: Reduce unmarshalling allocations by reusing the coordinator thread-local entry between callbacks
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2024">#2024</link>: Improve primitive property binding to avoid boxing during marshalling and unmarshalling
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2025">#2025</link>: Parse common <code>xs:long</code> and <code>xs:double</code> values without creating intermediate strings
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2026">#2026</link>: Reuse unmarshalling state objects across sibling subtrees to reduce allocations
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2027">#2027</link>: Reuse UTF-8 output buffers and write integer values directly to the output buffer
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>OSGi improvements:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2057">#2057</link>: Update the TXW2 OSGi manifest with bundle properties
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+        </itemizedlist>
+    </section>
+
+    <section xml:id="a-4-0-9">
+        <title>Changes between 4.0.8 and 4.0.9</title>
+        <para>This release includes fixes for OSGi source-manifest exports,
+            adapter-related Javadoc generation, and synchronization, as well as
+            performance improvements in bulk operations and whitespace processing.</para>
+        <itemizedlist>
+            <listitem><para>Bug fixes:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1971">#1971</link>: Fix OSGi source JAR manifests to prevent exported packages from conflicting with those in binary JARs
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1964">#1964</link>: Generate correct Javadoc for properties using adapters by reporting the adapted custom type
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1972">#1972</link>: Fix broken double-checked locking in DatatypeConverterImpl
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1975">#1975</link>: Fix synchronization in AdaptedAccessor to ensure safe initialization and avoid unnecessary synchronization
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>Performance improvements:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1973">#1973</link>: Use bulk operations in WhiteSpaceProcessor, DataWriter and NGCCRuntimeEx
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1974">#1974</link>: Avoid unnecessary string creation in WhiteSpaceProcessor.replace()
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+        </itemizedlist>
+    </section>
+    <section xml:id="a-4-0-8">
+        <title>Changes between 4.0.7 and 4.0.8</title>
+        <para>This release contains one regression fix and performance improvements.</para>
+        <itemizedlist>
+            <listitem><para>Bug fixes:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1926">#1926</link>: Fix a regression in the handling of tab and newline characters
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>Performance improvements:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/pull/1934">#1934</link>: Improve DOMScanner performance by eliminating recursive processing
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1935">#1935</link>: Improve XML reader creation performance by reusing a SAXParserFactory instance held by JAXBContext
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+        </itemizedlist>
+    </section>
+
+    <section xml:id="a-4-0-7">
+        <title>Changes between 4.0.6 and 4.0.7</title>
+        <para>This release includes fixes for generated source code,
+            runtime performance and compatibility, plus several CodeModel
+            and platform improvements.</para>
+        <itemizedlist>
+            <listitem><para>Bug fixes:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1645">#1645</link>: Fix indentation when JAXB_FORMATTED_OUTPUT is used with XML nesting deeper than eight levels
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1875">#1875</link>: Fix incorrect length calculation in IntData
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1884">#1884</link>: Fix missing trailing content in generated file header comments
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1058">#1058</link>: Fix NullPointerException in DummyListField.$get()
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1128">#1128</link>: Fix pluralization of words ending in "sum" (for example, "checksum")
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1803">#1803</link>: Preserve the underlying cause when reporting IllegalAnnotationsException
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1865">#1865</link>: Fix malformed Javadoc generated by XJC for classes and enums
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1809">#1809</link> and <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1868">#1868</link>: Fix formatting and spacing in runtime log messages and generated documentation
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1667">#1667</link>: Remove the unnecessary blank line before the package declaration in generated Java files
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>Performance improvements:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1882">#1882</link>: Improve constructor caching in ClassFactory by using ClassValue instead of a synchronized WeakHashMap
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1824">#1824</link>: Reuse TransformerFactory instances to avoid unnecessary factory creation
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1888">#1888</link>: Improve XML serialization performance by replacing synchronized StringWriter usage with a StringBuilder-based writer
+                    </para></listitem>
+                    <listitem><para>
+                        Improve unmarshalling performance by using bulk operations instead of repeated character access
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+            <listitem><para>New features and other improvements:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/385">#385</link>: Make the generated timestamp in XJC output configurable
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1796">#1796</link>: Suppress the episode file header comment when the -no-header option is specified
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1565">#1565</link>: Add annotation and Javadoc support to CodeModel's JModule
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1706">#1706</link>: Add support for generating default methods in interfaces in CodeModel
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1802">#1802</link>: Remove reflection from PropertyFactory to support GraalVM native-image without additional reflection hints
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1869">#1869</link>: Add basic support for running on Android
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1836">#1836</link>: Exclude META-INF/services from OSGi source JARs to prevent service-loading problems
+                    </para></listitem>
+                    <listitem><para>
+                        Update certain JAXB artifact Maven group IDs from com.sun.xml.bind to org.glassfish.jaxb
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+        </itemizedlist>
+    </section>
+    <section xml:id="a-4-0-6">
+        <title>Changes between 4.0.5 and 4.0.6</title>
+        <para>This release includes bug fixes improving XJC code generation,
+            XML output formatting, schema binding handling, and thread safety.
+            It also addresses generated JavaDoc and naming issues, and corrects
+            XML namespace cache handling in concurrent environments.</para>
+        <itemizedlist>
+            <listitem><para>Bug fixes:
+                <itemizedlist>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1804">#1804</link>: Regression in javadoc generated for list getter
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1645">#1645</link>: Indentation of JAXB_FORMATTED_OUTPUT is limited to eight levels
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1841">#1841</link>: Illegal MessageFormat pattern in MessageBundle causes XJC code generation failure
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1788">#1788</link>: schemaLocation="*" incorrectly applies bindings to the binding file itself
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1726">#1726</link>: ConcurrentModificationException in TypeInfoSetImpl#getXmlNs
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1830">#1830</link>: Incorrect Java naming conventions for generated PCData property accessors
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1819">#1819</link>: Incorrect enum value name generation for values starting with digits
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/978">#978</link>: Remove ineffective ClassFactory.cleanCache() call from finalize()
+                    </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1826">#1826</link>: XJC should preserve XML entities in generated JavaDoc
+                    </para></listitem>
+                </itemizedlist>
+            </para></listitem>
+        </itemizedlist>
+    </section>
     <section xml:id="a-4-0-5">
         <title>Changes between 4.0.4 and 4.0.5</title>
         <itemizedlist>
