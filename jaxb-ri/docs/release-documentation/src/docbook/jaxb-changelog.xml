@@ -162,6 +162,9 @@
                     <listitem><para>
                         <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2027">#2027</link>: Reuse UTF-8 output buffers and write integer values directly to the output buffer
                     </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1827">#1827</link>: MTOM poor implementation causes OOM with big contents
+                    </para></listitem>
                 </itemizedlist>
             </para></listitem>
             <listitem><para>OSGi improvements:
