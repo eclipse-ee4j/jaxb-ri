@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2022 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -34,6 +35,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.text.MessageFormat;
+import java.util.Locale;
 import java.util.Stack;
 import java.util.regex.Pattern;
 
@@ -202,10 +204,19 @@ public class NGCCRuntimeEx extends NGCCRuntime implements PatcherManager {
                 }
             }
 
-            if (systemId!=null)
-                return new InputSource(systemId);
-            else
+            if (systemId == null)
                 return null;
+
+            String allowed = parser.getAccessExternalSchema();
+            if (!isExternalAccessAllowed(systemId, allowed)) {
+                SAXParseException se = new SAXParseException(
+                    Messages.format(Messages.ERR_EXTERNAL_ACCESS_DENIED,
+                        systemId, getProtocol(systemId), allowed),
+                    getLocator());
+                parser.errorHandler.error(se);
+                return null;
+            }
+            return new InputSource(systemId);
         } catch (IOException e) {
             SAXParseException se = new SAXParseException(e.getMessage(),getLocator(),e);
             parser.errorHandler.error(se);
@@ -214,6 +225,42 @@ public class NGCCRuntimeEx extends NGCCRuntime implements PatcherManager {
     }
 
     private static final Pattern P = Pattern.compile(".*[/#?].*");
+
+    /**
+     * Checks the protocol of the given system ID against the list of allowed
+     * protocols, using the same rules as
+     * {@link javax.xml.XMLConstants#ACCESS_EXTERNAL_SCHEMA}.
+     */
+    static boolean isExternalAccessAllowed(String systemId, String allowed) {
+        if (allowed == null) {
+            return true;
+        }
+        String list = allowed.trim();
+        if ("all".equalsIgnoreCase(list)) {
+            return true;
+        }
+        if (list.isEmpty()) {
+            return false;
+        }
+        String protocol = getProtocol(systemId);
+        for (String p : list.split(",")) {
+            if (protocol.equalsIgnoreCase(p.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Returns the lower-case protocol of the given system ID,
+     * or {@code file} when it has none.
+     */
+    static String getProtocol(String systemId) {
+        if (isAbsolute(systemId)) {
+            return systemId.substring(0, systemId.indexOf(':')).toLowerCase(Locale.ROOT);
+        }
+        return "file";
+    }
 
     private static boolean isAbsolute(String uri) {
         int i = uri.indexOf(':');
@@ -239,8 +286,10 @@ public class NGCCRuntimeEx extends NGCCRuntime implements PatcherManager {
             throw e;
         }
 
-        runtime.parseEntity( resolveRelativeURL(null,schemaLocation),
-            true, currentSchema.getTargetNamespace(), getLocator() );
+        InputSource source = resolveRelativeURL(null,schemaLocation);
+        if (source != null)
+            runtime.parseEntity( source,
+                true, currentSchema.getTargetNamespace(), getLocator() );
     }
 
     /**
