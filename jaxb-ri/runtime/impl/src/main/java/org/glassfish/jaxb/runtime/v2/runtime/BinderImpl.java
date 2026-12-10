@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2022 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -170,23 +171,66 @@ public class BinderImpl<XmlNode> extends Binder<XmlNode> {
         // for now just marshal
         // TODO: object model independenc
         Element e = (Element)xmlNode;
-        Node ns = e.getNextSibling();
-        Node p = e.getParentNode();
-        p.removeChild(e);
 
         // if the type object is passed, the following step is necessary to make
         // the marshalling successful.
+        // the name is computed before the DOM is touched so that a failure leaves it intact
         JaxBeanInfo bi = context.getBeanInfo(jaxbObject, true);
         if(!bi.isElement())
-            jaxbObject = new JAXBElement(new QName(e.getNamespaceURI(),e.getLocalName()),bi.jaxbType,jaxbObject);
+            jaxbObject = new JAXBElement(getElementName(e),bi.jaxbType,jaxbObject);
 
+        Node ns = e.getNextSibling();
+        Node p = e.getParentNode();
+        p.removeChild(e);
+        Node last = p.getLastChild();
 
-        getMarshaller().marshal(jaxbObject,p);
+        try {
+            getMarshaller().marshal(jaxbObject,p);
+        } catch (JAXBException | RuntimeException ex) {
+            // drop whatever was partially written and put the original element back
+            // so that the DOM is left as it was
+            Node partial = last == null ? p.getFirstChild() : last.getNextSibling();
+            while (partial != null) {
+                Node next = partial.getNextSibling();
+                p.removeChild(partial);
+                partial = next;
+            }
+            p.insertBefore(e,ns);
+            throw ex;
+        }
         Node newNode = p.getLastChild();
         p.removeChild(newNode);
         p.insertBefore(newNode,ns);
 
         return (XmlNode)newNode;
+    }
+
+    /**
+     * Returns the name of the given element.
+     *
+     * <p>
+     * Elements created by DOM Level 1 methods ({@code Document.createElement},
+     * or a parser that is not namespace aware) have no local name, so the name
+     * is taken from the tag name instead, the same way {@code DOMScanner} does
+     * when such an element is unmarshalled. A prefix in the tag name is resolved
+     * against the namespace declarations in scope.
+     */
+    private static QName getElementName(Element e) throws JAXBException {
+        String localName = e.getLocalName();
+        if (localName != null) {
+            return new QName(e.getNamespaceURI(), localName);
+        }
+        String tagName = e.getTagName();
+        int idx = tagName.indexOf(':');
+        if (idx < 0) {
+            return new QName(tagName);
+        }
+        String prefix = tagName.substring(0, idx);
+        String nsUri = e.lookupNamespaceURI(prefix);
+        if (nsUri == null) {
+            throw new JAXBException(Messages.UNBOUND_ELEMENT_PREFIX.format(prefix, tagName));
+        }
+        return new QName(nsUri, tagName.substring(idx + 1), prefix);
     }
 
     @Override
