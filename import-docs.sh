@@ -11,8 +11,8 @@
 
 # utility to help importing release documentation
 
-VERSION=4.0.5
-ARTIFACT=https://jakarta.oss.sonatype.org/content/groups/staging/com/sun/xml/bind/jaxb-release-documentation//$VERSION/jaxb-release-documentation-$VERSION-docbook.zip
+VERSION=4.0.10
+ARTIFACT=https://repo.eclipse.org/repository/jaxb-impl-maven2-staging/com/sun/xml/bind/jaxb-release-documentation/$VERSION/jaxb-release-documentation-$VERSION-docbook.zip
 
 wget -O release-documentation.zip $ARTIFACT
 
