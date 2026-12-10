@@ -113,6 +113,10 @@ public class XMLEventWriterOutput extends XmlOutputAbstractImpl {
 
     @Override
     public void text(Pcdata value, boolean needsSeparatingWhitespace) throws IOException, SAXException, XMLStreamException {
+        // Binary data from a DataHandler is still read and encoded as a whole here,
+        // unlike in UTF8XmlOutput and XMLStreamWriterOutput (see Base64Data.writeTo).
+        // It could be written in chunks as several Characters events, but consumers
+        // of the event stream may expect the text of an element in a single event.
         text(value.toString(),needsSeparatingWhitespace);
     }
 }

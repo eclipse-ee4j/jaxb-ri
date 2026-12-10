@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2022 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -18,6 +19,8 @@ import org.glassfish.jaxb.runtime.v2.runtime.output.UTF8XmlOutput;
 import org.glassfish.jaxb.runtime.v2.util.ByteArrayOutputStreamEx;
 import jakarta.activation.DataHandler;
 import jakarta.activation.DataSource;
+import org.xml.sax.ContentHandler;
+import org.xml.sax.SAXException;
 
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamWriter;
@@ -45,6 +48,15 @@ import java.io.OutputStream;
  * @author Kohsuke Kawaguchi, Martin Grebac
  */
 public final class Base64Data extends Pcdata {
+
+    /**
+     * Number of bytes read and encoded at once when the data is written out
+     * directly from a {@link DataHandler}.
+     *
+     * <p>
+     * Must be a multiple of 3, so that only the last chunk can need padding.
+     */
+    private static final int CHUNK_SIZE = 3 * 1024 * 8;
 
     // either dataHandler or (data,dataLen,mimeType?) must be present
     private DataHandler dataHandler;
@@ -294,15 +306,70 @@ public final class Base64Data extends Pcdata {
 
     @Override
     public void writeTo(UTF8XmlOutput output) throws IOException {
-        // TODO: this is inefficient if the data source is not byte[] but DataHandler
+        if (isStreamable()) {
+            // encode the data as it is read, so that big attachments
+            // are never held in memory as a whole
+            try (InputStream is = dataHandler.getDataSource().getInputStream()) {
+                byte[] buf = new byte[CHUNK_SIZE];
+                int len;
+                while ((len = is.readNBytes(buf, 0, buf.length)) > 0) {
+                    output.text(buf, len);
+                }
+            }
+            return;
+        }
         get();
         output.text(data, dataLen);
     }
 
     @SuppressWarnings({"deprecation"})
     public void writeTo(XMLStreamWriter output) throws IOException, XMLStreamException {
+        if (isStreamable()) {
+            try (InputStream is = dataHandler.getDataSource().getInputStream()) {
+                byte[] buf = new byte[CHUNK_SIZE];
+                char[] chars = new char[CHUNK_SIZE / 3 * 4];
+                int len;
+                while ((len = is.readNBytes(buf, 0, buf.length)) > 0) {
+                    output.writeCharacters(chars, 0,
+                            DatatypeConverterImpl._printBase64Binary(buf, 0, len, chars, 0));
+                }
+            }
+            return;
+        }
         get();
         DatatypeConverterImpl._printBase64Binary(data, 0, dataLen, output);
     }
-    
+
+    /**
+     * Writes the base64 encoding of this binary data to the given {@link ContentHandler},
+     * possibly by calling {@link ContentHandler#characters(char[], int, int)} more than once.
+     */
+    @SuppressWarnings({"deprecation"})
+    public void writeTo(ContentHandler output) throws IOException, SAXException {
+        if (isStreamable()) {
+            try (InputStream is = dataHandler.getDataSource().getInputStream()) {
+                byte[] buf = new byte[CHUNK_SIZE];
+                char[] chars = new char[CHUNK_SIZE / 3 * 4];
+                int len;
+                while ((len = is.readNBytes(buf, 0, buf.length)) > 0) {
+                    output.characters(chars, 0,
+                            DatatypeConverterImpl._printBase64Binary(buf, 0, len, chars, 0));
+                }
+            }
+            return;
+        }
+        char[] chars = new char[length()];
+        writeTo(chars, 0);
+        output.characters(chars, 0, chars.length);
+    }
+
+    /**
+     * Returns true if the data is available only through the {@link DataHandler}
+     * and can therefore be encoded while it is read, instead of being
+     * loaded in memory first.
+     */
+    private boolean isStreamable() {
+        return data == null && dataHandler != null;
+    }
+
 }
