@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
+
+    This program and the accompanying materials are made available under the
+    terms of the Eclipse Distribution License v. 1.0, which is available at
+    http://www.eclipse.org/org/documents/edl-v10.php.
+
+    SPDX-License-Identifier: BSD-3-Clause
+
+-->
+
+<!DOCTYPE book [
+<!ENTITY % ents SYSTEM "docbook.ent">
+%ents;
+]>
+<section version="5.0"
+         xml:id="other-miscellaneous-topics-parsing-untrusted-schemas"
+         xml:lang="en" xmlns="http://docbook.org/ns/docbook"
+         xmlns:xlink="http://www.w3.org/1999/xlink"
+         xmlns:ns5="http://www.w3.org/1999/xhtml"
+         xmlns:ns3="http://www.w3.org/2000/svg"
+         xmlns:ns="http://docbook.org/ns/docbook"
+         xmlns:m="http://www.w3.org/1998/Math/MathML">
+    <title>Reading schemas from untrusted sources</title>
+
+    <para>The schema compiler (XJC) and the XML Schema Object Model library
+    (XSOM, <literal>org.glassfish.jaxb:xsom</literal>) are meant to read schemas
+    that you trust, typically your own schemas at build time.</para>
+
+    <para>As the W3C XML Schema specification requires, both load the documents named by the
+    <literal>schemaLocation</literal> attribute of <literal>&lt;xs:include&gt;</literal>,
+    <literal>&lt;xs:import&gt;</literal> and <literal>&lt;xs:redefine&gt;</literal>.
+    By default they open any URL found there, including <literal>http</literal>
+    and <literal>https</literal> URLs and local <literal>file</literal> URLs. This is
+    the same default as the JDK's <literal>javax.xml.validation.SchemaFactory</literal>.
+    An application that reads a schema supplied by someone else, for example one
+    uploaded by a user or received over the network, therefore lets that party
+    choose which URLs the application opens. Restrict it as described below.</para>
+
+    <section xml:id="other-miscellaneous-topics-parsing-untrusted-schemas-xsom">
+        <title>Using XSOM</title>
+
+        <para>Use one or both of these controls on <literal>XSOMParser</literal>:</para>
+
+        <itemizedlist>
+            <listitem>
+                <para>Set an <literal>EntityResolver</literal> with
+                <literal>setEntityResolver</literal>. It is called for every referenced
+                schema document. Return an <literal>InputSource</literal> for the
+                references you allow, for example a local copy or an entry from an XML
+                catalog, and throw a <literal>SAXException</literal> for the others.
+                When the resolver returns <literal>null</literal>, XSOM loads the
+                location itself.</para>
+            </listitem>
+            <listitem>
+                <para>Limit the protocols XSOM may use to load referenced documents itself with
+                <literal>setAccessExternalSchema</literal>, or for the whole JVM with the
+                <literal>javax.xml.accessExternalSchema</literal> system property. The value
+                follows <literal>XMLConstants.ACCESS_EXTERNAL_SCHEMA</literal>:
+                <literal>all</literal> (the default) allows any protocol, an empty string
+                allows none, and a comma-separated list such as <literal>file,jar</literal>
+                allows only those protocols. A reference that is not allowed is reported to the
+                error handler as an error and is not loaded.</para>
+            </listitem>
+        </itemizedlist>
+
+        <para>Also pass a <literal>SAXParserFactory</literal> with secure processing
+        turned on and DOCTYPE declarations disallowed.
+        <literal>com.sun.xml.xsom.parser.XmlFactory.createParserFactory(false)</literal>
+        creates one.</para>
+
+        <example>
+            <title>Parsing an untrusted schema with XSOM</title>
+
+            <programlisting language="java"><![CDATA[XSOMParser parser = new XSOMParser(XmlFactory.createParserFactory(false));
+parser.setErrorHandler(errorHandler);
+// load nothing that the entity resolver does not supply
+parser.setAccessExternalSchema("");
+parser.setEntityResolver((publicId, systemId) -> {
+    InputSource local = localSchemas.get(systemId);   // trusted copies
+    if (local == null) {
+        throw new SAXException("schema reference not allowed: " + systemId);
+    }
+    return local;
+});
+parser.parse(new InputSource(untrustedSchemaStream));
+XSSchemaSet result = parser.getResult();]]></programlisting>
+        </example>
+    </section>
+
+    <section xml:id="other-miscellaneous-topics-parsing-untrusted-schemas-xjc">
+        <title>Using XJC</title>
+
+        <para>XJC loads referenced schemas the same way. When you compile schemas that you
+        did not write, give XJC an XML catalog (the <literal>-catalog</literal> option) that maps
+        the referenced schemas to local copies, or, when using
+        <literal>com.sun.tools.xjc.api.SchemaCompiler</literal>, an
+        <literal>EntityResolver</literal> that rejects references it does not know.
+        Keep the default XML security on (do not use <literal>-disableXmlSecurity</literal>).
+        Running XJC inside a server application on schemas received at run time is not
+        recommended.</para>
+    </section>
+</section>

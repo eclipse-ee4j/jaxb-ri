@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2022 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -61,6 +62,9 @@ public final class Messages {
         
     public static final String ERR_ENTITY_RESOLUTION_FAILURE =
         "EntityResolutionFailure"; // arg:2
+
+    public static final String ERR_EXTERNAL_ACCESS_DENIED =
+        "ExternalAccessDenied"; // arg:3
 
     public static final String ERR_SIMPLE_CONTENT_EXPECTED =
         "SimpleContentExpected"; // arg:2
