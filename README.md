@@ -20,14 +20,14 @@ This project is part of [Eclipse Implementation of JAXB](https://projects.eclips
 # <a name="Download_Jakarta_Release"></a>Download Jakarta XML Binding Release
 
 The latest stable release of Eclipse Implementation of JAXB is available for
-[download](https://repo1.maven.org/maven2/com/sun/xml/bind/jaxb-ri/4.0.5/jaxb-ri-4.0.5.zip)
+[download](https://repo1.maven.org/maven2/com/sun/xml/bind/jaxb-ri/4.0.10/jaxb-ri-4.0.10.zip)
 as well as for consumption through maven.
 ```
         <dependencies>
             <dependency>
                 <groupId>jakarta.xml.bind</groupId>
                 <artifactId>jakarta.xml.bind-api</artifactId>
-                <version>4.0.2</version>
+                <version>4.0.6</version>
             </dependency>
         </dependencies>
 
@@ -35,7 +35,7 @@ as well as for consumption through maven.
             <dependency>
                 <groupId>com.sun.xml.bind</groupId>
                 <artifactId>jaxb-impl</artifactId>
-                <version>4.0.5</version>
+                <version>4.0.10</version>
                 <scope>runtime</scope>
             </dependency>
         </dependencies>
@@ -43,11 +43,11 @@ as well as for consumption through maven.
 
 ## Documentation
 The release includes the following documentation:
-- [Release Notes](4.0.5/docs/ch02.html)
-- [Users Guide](4.0.5/docs/ch03.html)
-- [Tools](4.0.5/docs/ch04.html)
-- [Samples](4.0.5/docs/ch01.html#jaxb-2-0-sample-apps)
-- [Change log](https://github.com/eclipse-ee4j/jaxb-ri/releases/tag/4.0.5-RI)
+- [Release Notes](4.0.10/docs/ch02.html)
+- [Users Guide](4.0.10/docs/ch03.html)
+- [Tools](4.0.10/docs/ch04.html)
+- [Samples](4.0.10/docs/ch01.html#jaxb-2-0-sample-apps)
+- [Change log](https://github.com/eclipse-ee4j/jaxb-ri/releases/tag/4.0.10-RI)
 
 
 # <a name="Download_Archive"></a>Download previous versions
