@@ -37,6 +37,9 @@
             <listitem><para>Bug fixes:
                 <itemizedlist>
                     <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1947">#1947</link>: Fix enum constant names generated with <code>typesafeEnumMemberName="generateName"</code> and <code>underscoreBinding="asCharInWord"</code>
+                    </para></listitem>
+                    <listitem><para>
                         <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1027">#1027</link>: Support <code>@XmlElementRef</code> referencing elements with simple content
                     </para></listitem>
                     <listitem><para>
