@@ -23,6 +23,7 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
+import java.util.List;
 
 import com.sun.codemodel.JCodeModel;
 import com.sun.codemodel.JDeclaration;
@@ -38,8 +39,10 @@ import com.sun.tools.xjc.api.XJC;
 import com.sun.tools.xjc.util.Util;
 import org.junit.jupiter.api.Test;
 import org.xml.sax.InputSource;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -295,6 +298,50 @@ public class CodeGenTest {
                 " *   </restriction>" + System.lineSeparator() +
                 " * </simpleType>" + System.lineSeparator() +
                 " * }</pre>"));
+    }
+
+    /**
+     * Test issues #1819 and #1947: an enumeration value which does not start with a Java
+     * identifier start has no derived constant name (spec D.3), so
+     * {@code typesafeEnumMemberName="generateName"} must generate {@code VALUE_N} names
+     * (spec 7.5.5), regardless of {@code underscoreBinding}.
+     *
+     * @see <a href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1819">Issue #1819</a>
+     * @see <a href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1947">Issue #1947</a>
+     */
+    @Test
+    public void testIssue1947() throws FileNotFoundException, URISyntaxException {
+        // generateName + asCharInWord, the reported case: was __1, __2, __3
+        assertEquals(List.of("VALUE_1", "VALUE_2", "VALUE_3"),
+                enumConstantNames("/schemas/issue1947/schema.xsd", "issue1947"));
+        // generateName + asCharInWord: was __12, ABC, __3_D
+        assertEquals(List.of("VALUE_1", "VALUE_2", "VALUE_3"),
+                enumConstantNames("/schemas/issue1819/gen-char.xsd", "issue1819.genchar"));
+        // generateName + asWordSeparator (default): unchanged
+        assertEquals(List.of("VALUE_1", "VALUE_2", "VALUE_3"),
+                enumConstantNames("/schemas/issue1819/gen-sep.xsd", "issue1819.gensep"));
+
+        // skipGeneration (default) + asCharInWord: no enum type (was __12, ABC, __3_D)
+        SchemaCompiler sc = XJC.createSchemaCompiler();
+        sc.setErrorListener(new ConsoleErrorReporter());
+        sc.forcePackageName("issue1819.skipchar");
+        sc.parseSchema(getInputSource("/schemas/issue1819/skip-char.xsd"));
+        JCodeModel cm = sc.bind().generateCode(null, null);
+        assertNull(cm._getClass("issue1819.skipchar.Code"));
+    }
+
+    private List<String> enumConstantNames(String schema, String pkg) throws FileNotFoundException, URISyntaxException {
+        SchemaCompiler sc = XJC.createSchemaCompiler();
+        sc.setErrorListener(new ConsoleErrorReporter());
+        sc.forcePackageName(pkg);
+        sc.parseSchema(getInputSource(schema));
+        S2JJAXBModel model = sc.bind();
+        assertNotNull(model, schema);
+        JCodeModel cm = model.generateCode(null, null);
+        JDefinedClass dc = cm._getClass(pkg + ".Code");
+        assertNotNull(dc, pkg + ".Code");
+        // the enum constant names as written to the generated source
+        return List.copyOf(dc.enumConstants().keySet());
     }
 
     private void assertNonEmptyJavadocBlocks(String cmString) throws IOException {

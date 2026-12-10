@@ -669,8 +669,9 @@ public final class SimpleTypeBuilder extends BindingComponent {
 
                 if(name==null) {
                     StringBuilder sb = new StringBuilder();
-                    if (!facetValue.isEmpty() && !Character.isJavaIdentifierStart(facetValue.charAt(0)))
-                        sb.append('_');
+                    // no '_' prefix for values not starting with a Java identifier start:
+                    // the spec (D.3) defines no derived name for them, so typesafeEnumMemberName
+                    // applies (7.5.5), see issues #1819 and #1947
                     for( int i=0; i<facetValue.length(); i++) {
                         char ch = facetValue.charAt(i);
                         if(Character.isJavaIdentifierPart(ch))
