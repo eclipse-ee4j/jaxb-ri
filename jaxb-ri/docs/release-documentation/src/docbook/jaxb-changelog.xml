@@ -81,6 +81,9 @@
                     <listitem><para>
                         <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1440">#1440</link>: mark-generated does not work on generated <code>XmlAdapter</code>
                     </para></listitem>
+                    <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/1807">#1807</link>: Fix <code>Binder.updateXML</code> failing on DOM Level 1 elements without a local name
+                    </para></listitem>
                 </itemizedlist>
             </para></listitem>
             <listitem><para>Security improvements:
