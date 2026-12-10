@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
 
+    Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
     Copyright (c) 2010, 2021 Oracle and/or its affiliates. All rights reserved.
 
     This program and the accompanying materials are made available under the
@@ -29,5 +30,6 @@
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="users-guide-other-miscellaneous-topics-performance-and-thread-safety.xml" />
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="users-guide-other-miscellaneous-topics-compiling-dtd.xml" />
 <xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="users-guide-other-miscellaneous-topics-designing-a-client-server-protocol-in-xml.xml" />
+<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="users-guide-other-miscellaneous-topics-parsing-untrusted-schemas.xml" />
 
 </section>
