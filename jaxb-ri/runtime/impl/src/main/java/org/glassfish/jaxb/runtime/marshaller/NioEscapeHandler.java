@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -69,15 +70,30 @@ public class NioEscapeHandler implements CharacterEscapeHandler {
                 }
                 break;
             default:
-                if( encoder.canEncode(ch[i]) ) {
+                if (Character.isHighSurrogate(ch[i]) && i + 1 < limit
+                        && Character.isLowSurrogate(ch[i + 1])) {
+                    // canEncode(char) is false for every surrogate, so the pair has to be
+                    // offered to the charset as a whole, and a character reference denotes
+                    // one character: the code point, not the two code units
+                    if( encoder.canEncode(new String(ch, i, 2)) ) {
+                        out.write(ch, i, 2);
+                    } else {
+                        writeReference(Character.toCodePoint(ch[i], ch[i + 1]), out);
+                    }
+                    i++;
+                } else if( encoder.canEncode(ch[i]) ) {
                     out.write(ch[i]);
                 } else {
-                    out.write("&#");
-                    out.write(Integer.toString(ch[i]));
-                    out.write(';');
+                    writeReference(ch[i], out);
                 }
             }
         }
+    }
+
+    private static void writeReference(int codePoint, Writer out) throws IOException {
+        out.write("&#");
+        out.write(Integer.toString(codePoint));
+        out.write(';');
     }
 
 }

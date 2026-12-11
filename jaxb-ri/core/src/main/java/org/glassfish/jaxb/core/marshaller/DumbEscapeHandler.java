@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -52,8 +53,15 @@ public class DumbEscapeHandler implements CharacterEscapeHandler {
                 break;
             default:
                 if (ch[i] > '\u007f') {
+                    int uc = ch[i];
+                    if (Character.isHighSurrogate(ch[i]) && i + 1 < limit
+                            && Character.isLowSurrogate(ch[i + 1])) {
+                        // a character reference denotes one character, so a supplementary
+                        // character is referenced by its code point, not by its code units
+                        uc = Character.toCodePoint(ch[i], ch[++i]);
+                    }
                     out.write("&#");
-                    out.write(Integer.toString(ch[i]));
+                    out.write(Integer.toString(uc));
                     out.write(';');
                 } else {
                     out.write(ch[i]);
