@@ -48,6 +48,10 @@ public final class Encoded {
             if (chr > 0x7F) {
                 if (chr > 0x7FF) {
                     if(Character.MIN_HIGH_SURROGATE<=chr && chr<=Character.MAX_LOW_SURROGATE) {
+                        if(!isSurrogatePairAt(text,i)) {
+                            buf[ptr++] = UNENCODABLE;
+                            continue;
+                        }
                         // surrogate
                         int uc = (((chr & 0x3ff) << 10) | (text.charAt(++i) & 0x3ff)) + 0x10000;
 
@@ -91,6 +95,10 @@ public final class Encoded {
             if (chr > 0x7F) {
                 if (chr > 0x7FF) {
                     if(Character.MIN_HIGH_SURROGATE<=chr && chr<=Character.MAX_LOW_SURROGATE) {
+                        if(!isSurrogatePairAt(text,i)) {
+                            buf[ptr++] = UNENCODABLE;
+                            continue;
+                        }
                         // surrogate
                         int uc = (((chr & 0x3ff) << 10) | (text.charAt(++i) & 0x3ff)) + 0x10000;
 
@@ -187,6 +195,23 @@ public final class Encoded {
     static boolean exceedsMinimumEscapeCapacity(int length, boolean isAttribute) {
         return length > (Integer.MAX_VALUE-1)/(isAttribute ? 6 : 5);
     }
+
+    /**
+     * Whether a well-formed surrogate pair starts at the given index.
+     * A code unit in the surrogate range that is not part of one has no UTF-8 encoding.
+     */
+    private static boolean isSurrogatePairAt(String text, int i) {
+        return Character.isHighSurrogate(text.charAt(i))
+            && i+1 < text.length()
+            && Character.isLowSurrogate(text.charAt(i+1));
+    }
+
+    /**
+     * Written in place of a code unit that cannot be encoded, which is what the charset
+     * encoders behind {@link java.io.Writer} and {@link String#getBytes(java.nio.charset.Charset)}
+     * substitute for it.
+     */
+    private static final byte UNENCODABLE = '?';
 
     private int writeEntity( byte[] entity, int ptr ) {
         System.arraycopy(entity,0,buf,ptr,entity.length);
