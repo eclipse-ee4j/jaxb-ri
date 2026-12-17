@@ -275,6 +275,7 @@ public final class Encoded {
         addMinimum('>',"&gt;",false);
         addMinimum('\r',"&#13;",false);
         addMinimum('"',"&quot;",true);
+        addMinimum('\t',"&#9;",true);
         addMinimum('\n',"&#10;",true);
     }
 
