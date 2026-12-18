@@ -38,7 +38,7 @@
             <trademark>Java</trademark> SE Requirements
         </title>
 
-        <para>This release of the &binding.impl.name; requires Java SE 11 or higher.</para>
+        <para>This release of the &binding.impl.name; requires Java SE 17 or higher.</para>
     </section>
 
     <section xml:id="jars">
