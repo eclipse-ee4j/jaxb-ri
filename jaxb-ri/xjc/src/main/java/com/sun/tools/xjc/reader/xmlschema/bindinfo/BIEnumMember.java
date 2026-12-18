@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 1997, 2021 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 1997, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Distribution License v. 1.0, which is available at
@@ -26,22 +26,20 @@ import com.sun.tools.xjc.reader.Const;
 @XmlRootElement(name="typesafeEnumMember")
 public class BIEnumMember extends AbstractDeclarationImpl {
     protected BIEnumMember() {
-        name = null;
-        javadoc = null;
     }
 
     /** Gets the specified class name, or null if not specified. */
     // regardless of the BIGlobalBinding.isJavaNamingConventionEnabled flag,
     // we don't modify the constant name.
     @XmlAttribute
-    public final String name;
+    public String name;
 
     /**
      * Gets the javadoc comment specified in the customization.
      * Can be null if none is specified.
      */
     @XmlElement
-    public final String javadoc;
+    public String javadoc;
 
     @Override
     public QName getName() { return NAME; }
