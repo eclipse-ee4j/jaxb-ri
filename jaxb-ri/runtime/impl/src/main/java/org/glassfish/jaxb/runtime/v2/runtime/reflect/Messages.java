@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
  * Copyright (c) 1997, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -22,6 +23,7 @@ enum Messages {
     UNASSIGNABLE_TYPE, // 2 args
     NO_SETTER, // 1 arg
     NO_GETTER, // 1 arg
+    MEMBER_NOT_OPEN, // 5 args
     ;
 
     private static final ResourceBundle rb = ResourceBundle.getBundle(Messages.class.getName());

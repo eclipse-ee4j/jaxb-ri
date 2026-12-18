@@ -12,6 +12,7 @@
 package org.glassfish.jaxb.runtime.v2.runtime.reflect;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InaccessibleObjectException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -191,6 +192,19 @@ public abstract class Accessor<BeanT, ValueT> implements Receiver {
 
 
     /**
+     * Creates an exception explaining which package has to be opened to which module
+     * when {@code setAccessible} fails because of the module system.
+     */
+    private static InaccessibleObjectException notOpen(Class<?> declaringClass, String member, InaccessibleObjectException cause) {
+        Module classModule = declaringClass.getModule();
+        InaccessibleObjectException e = new InaccessibleObjectException(Messages.MEMBER_NOT_OPEN.format(
+                declaringClass.getName(), member, declaringClass.getPackageName(),
+                classModule.getName(), Accessor.class.getModule().getName()));
+        e.initCause(cause);
+        return e;
+    }
+
+    /**
      * {@link Accessor} that uses Java reflection to access a field.
      */
     public static class FieldReflection<BeanT, ValueT> extends Accessor<BeanT, ValueT> {
@@ -213,6 +227,8 @@ public abstract class Accessor<BeanT, ValueT> implements Receiver {
                     // attempt to make it accessible, but do so in the security context of the calling application.
                     // don't do this in the doPrivilege block
                     f.setAccessible(true);
+                } catch (InaccessibleObjectException e) {
+                    throw notOpen(f.getDeclaringClass(), f.getName(), e);
                 } catch (SecurityException e) {
                     if ((!accessWarned) && (!supressAccessorWarnings)) {
                         // this happens when we don't have enough permission.
@@ -296,6 +312,8 @@ public abstract class Accessor<BeanT, ValueT> implements Receiver {
             if (!Modifier.isPublic(m.getModifiers()) || !Modifier.isPublic(m.getDeclaringClass().getModifiers())) {
                 try {
                     m.setAccessible(true);
+                } catch (InaccessibleObjectException e) {
+                    throw notOpen(m.getDeclaringClass(), m.getName(), e);
                 } catch (SecurityException e) {
                     if (!accessWarned)
                         // this happens when we don't have enough permission.

@@ -14,6 +14,7 @@ package org.glassfish.jaxb.runtime.v2.runtime;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.lang.reflect.InaccessibleObjectException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.util.Arrays;
@@ -1126,7 +1127,12 @@ public final class JAXBContextImpl extends JAXBRIContext {
                 this.typeRefs = Collections.emptyList();
             }
 
-            return new JAXBContextImpl(this);
+            try {
+                return new JAXBContextImpl(this);
+            } catch (InaccessibleObjectException e) {
+                // a package of a bound class is not open to this module
+                throw new JAXBException(e.getMessage(), e);
+            }
         }
 
     }
