@@ -68,10 +68,10 @@
             <listitem><para>Bug fixes:
                 <itemizedlist>
                     <listitem><para>
-                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/6106583bf0e2079cdc1a2e046bfe48edbaa365b6">Commit</link>: Escape supplementary characters as a single code point reference in <code>DumbEscapeHandler</code> and <code>NioEscapeHandler</code>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2117">#2117</link>: Handle unpaired surrogates when encoding UTF-8 output
                     </para></listitem>
                     <listitem><para>
-                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/0be560e0254ac3f14dbe0596c63c919327beb365">Commit</link>: Handle unpaired surrogates when encoding UTF-8 output
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/6106583bf0e2079cdc1a2e046bfe48edbaa365b6">Commit</link>: Escape supplementary characters as a single code point reference in <code>DumbEscapeHandler</code> and <code>NioEscapeHandler</code>
                     </para></listitem>
                     <listitem><para>
                         <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/commit/88b3919a9a403af642ee311d34f95bd72854e309">Commit</link>: Resolve <code>JAXB_HOME</code> correctly when <code>xjc.sh</code> or <code>schemagen.sh</code> is invoked through a relative symbolic link
