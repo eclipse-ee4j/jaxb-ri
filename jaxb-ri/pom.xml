@@ -19,7 +19,7 @@
     <parent>
         <groupId>org.glassfish.jaxb</groupId>
         <artifactId>jaxb-bom-ext</artifactId>
-        <version>4.1.0-SNAPSHOT</version>
+        <version>4.1.0-M1</version>
         <relativePath>boms/bom-ext/pom.xml</relativePath>
     </parent>
 
