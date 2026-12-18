@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Copyright (c) 2026 Contributors to the Eclipse Foundation. All rights reserved.
+
+    This program and the accompanying materials are made available under the
+    terms of the Eclipse Distribution License v. 1.0, which is available at
+    http://www.eclipse.org/org/documents/edl-v10.php.
+
+    SPDX-License-Identifier: BSD-3-Clause
+
+-->
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb" jaxb:version="3.0">
+
+    <xs:complexType name="person">
+        <xs:annotation>
+            <xs:documentation><![CDATA[<p>A person, see <a href="https://example.org/?a=1&b=2">spec</a>.</p>
+<ul><li>age <> 18 & {@code List<String>}</li></ul>]]></xs:documentation>
+        </xs:annotation>
+        <xs:sequence>
+            <xs:element name="name" type="xs:string">
+                <xs:annotation>
+                    <xs:documentation><![CDATA[The <b>full</b> name, <i>not</i> a <nick>.]]></xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="age" type="xs:int">
+                <xs:annotation>
+                    <xs:appinfo>
+                        <jaxb:property>
+                            <jaxb:javadoc><![CDATA[Age in <em>years</em> &lt; 150.]]></jaxb:javadoc>
+                        </jaxb:property>
+                    </xs:appinfo>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="color" type="color"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:simpleType name="color">
+        <xs:annotation>
+            <xs:documentation><![CDATA[Colors, <code>RED</code> or <code>BLUE</code>.]]></xs:documentation>
+        </xs:annotation>
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="RED">
+                <xs:annotation>
+                    <xs:documentation><![CDATA[<strong>Red</strong> & warm]]></xs:documentation>
+                </xs:annotation>
+            </xs:enumeration>
+            <xs:enumeration value="BLUE"/>
+        </xs:restriction>
+    </xs:simpleType>
+</xs:schema>

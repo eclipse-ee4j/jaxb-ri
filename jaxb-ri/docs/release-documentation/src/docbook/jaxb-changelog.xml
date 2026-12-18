@@ -68,6 +68,9 @@
             <listitem><para>Bug fixes:
                 <itemizedlist>
                     <listitem><para>
+                        <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2112">#2112</link>: Keep HTML markup from schema documentation in the generated javadoc
+                    </para></listitem>
+                    <listitem><para>
                         <link xlink:href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2117">#2117</link>: Handle unpaired surrogates when encoding UTF-8 output
                     </para></listitem>
                     <listitem><para>

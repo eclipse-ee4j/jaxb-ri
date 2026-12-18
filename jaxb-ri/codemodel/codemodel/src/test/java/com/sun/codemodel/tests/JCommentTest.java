@@ -97,4 +97,29 @@ public class JCommentTest {
         assertTrue(generatedClass.contains("Stored under C:\\<!---->users\\shared"));
         assertTrue(generatedClass.contains("text \\<!---->u002a/ static { init(); } /\\<!---->u002a\\<!---->u002a"));
     }
+
+    /**
+     * HTML markup, references and literal inline tags survive escaping,
+     * plain text is still escaped
+     * (<a href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2112">#2112</a>).
+     */
+    @Test
+    public void testJavadocXMLHtml() throws Throwable {
+        JCodeModel model = new JCodeModel();
+        JDefinedClass cls = model._class("gh2112.JavadocTest", ClassType.CLASS);
+        cls.javadoc().appendXML("<p>Age <> 18 &amp; <b>not</b> &#064;home</p>\n"
+                + "<ul><li><a href=\"https://example.org/?a=1&b=2\" title='x > y'>link</a></li></UL>\n"
+                + "<br/><br /><hr> {@code List<String> a & b} {@literal x<y} {@link java.lang.String}\n"
+                + "<String> <p-x> <p <a & b; mail me@home");
+
+        ByteArrayOutputStream os = new ByteArrayOutputStream();
+        OutputStreamCodeWriter fileCodeWriter = new OutputStreamCodeWriter(os, "UTF-8");
+        model.build(fileCodeWriter);
+
+        String generatedClass = os.toString(StandardCharsets.UTF_8);
+        assertTrue(generatedClass.contains(" * <p>Age &lt;&gt; 18 &amp; <b>not</b> &#064;home</p>"), generatedClass);
+        assertTrue(generatedClass.contains(" * <ul><li><a href=\"https://example.org/?a=1&b=2\" title='x > y'>link</a></li></UL>"), generatedClass);
+        assertTrue(generatedClass.contains(" * <br/><br /><hr> {@code List<String> a & b} {@literal x<y} {@link java.lang.String}"), generatedClass);
+        assertTrue(generatedClass.contains(" * &lt;String&gt; &lt;p-x&gt; &lt;p &lt;a &amp; b; mail me&#064;home"), generatedClass);
+    }
 }
