@@ -126,7 +126,7 @@
     &lt;version&gt;&version;&lt;/version&gt;
 &lt;/dependency&gt;
 
-&lt;!-- Invoke tooling API (Java 11) --&gt;
+&lt;!-- Invoke tooling API (Java 17) --&gt;
 &lt;plugin&gt;
     &lt;groupId&gt;org.codehaus.mojo&lt;/groupId&gt;
     &lt;artifactId&gt;exec-maven-plugin&lt;/artifactId&gt;
