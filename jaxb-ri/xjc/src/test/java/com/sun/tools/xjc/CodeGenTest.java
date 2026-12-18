@@ -330,6 +330,35 @@ public class CodeGenTest {
         assertNull(cm._getClass("issue1819.skipchar.Code"));
     }
 
+    /**
+     * Test issue #2112: HTML markup in {@code xs:documentation} and {@code jaxb:javadoc}
+     * is kept in the generated javadoc, plain text is still escaped (#1826).
+     *
+     * @see <a href="https://github.com/eclipse-ee4j/jaxb-ri/issues/2112">Issue #2112</a>
+     */
+    @Test
+    public void testIssue2112() throws FileNotFoundException, URISyntaxException, IOException {
+        SchemaCompiler sc = XJC.createSchemaCompiler();
+        sc.setErrorListener(new ConsoleErrorReporter());
+        sc.forcePackageName("issue2112");
+        sc.parseSchema(getInputSource("/schemas/issue2112/schema.xsd"));
+        JCodeModel cm = sc.bind().generateCode(null, null);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        cm.build(new SingleStreamCodeWriter(baos));
+        String src = baos.toString(StandardCharsets.UTF_8);
+
+        // class
+        assertTrue(src.contains(" * <p>A person, see <a href=\"https://example.org/?a=1&b=2\">spec</a>.</p>" + System.lineSeparator()
+                + " * <ul><li>age &lt;&gt; 18 &amp; {@code List<String>}</li></ul>"), src);
+        // property from xs:documentation, unknown tag is escaped
+        assertTrue(src.contains(" * The <b>full</b> name, <i>not</i> a &lt;nick&gt;."), src);
+        // property from jaxb:javadoc, the reference is kept
+        assertTrue(src.contains(" * Age in <em>years</em> &lt; 150."), src);
+        // enum and enum constant
+        assertTrue(src.contains(" * Colors, <code>RED</code> or <code>BLUE</code>."), src);
+        assertTrue(src.contains(" * <strong>Red</strong> &amp; warm"), src);
+    }
+
     private List<String> enumConstantNames(String schema, String pkg) throws FileNotFoundException, URISyntaxException {
         SchemaCompiler sc = XJC.createSchemaCompiler();
         sc.setErrorListener(new ConsoleErrorReporter());
