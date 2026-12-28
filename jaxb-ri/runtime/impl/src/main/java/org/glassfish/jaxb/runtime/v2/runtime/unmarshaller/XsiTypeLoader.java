@@ -87,15 +87,14 @@ public class XsiTypeLoader extends Loader {
                         else
                             reportError(Messages.UNRECOGNIZED_TYPE_NAME.format(type),true);
                     }
+                } else
+                if(defaultBeanInfo!=null && !defaultBeanInfo.jaxbType.isAssignableFrom(beanInfo.jaxbType)) {
+                    // the named type is not derived from the expected one, so the object it
+                    // produces could never be assigned to the property being unmarshalled.
+                    reportError(Messages.UNSUBSTITUTABLE_TYPE.format(
+                            value,beanInfo.jaxbType.getName(),defaultBeanInfo.jaxbType.getName()),true);
+                    beanInfo = defaultBeanInfo;
                 }
-                // TODO: resurrect the following check
-        //                    else
-        //                    if(!target.isAssignableFrom(actual)) {
-        //                        reportError(context,
-        //                            Messages.UNSUBSTITUTABLE_TYPE.format(value,actual.getName(),target.getName()),
-        //                            true);
-        //                        actual = targetBeanInfo;  // ditto
-        //                    }
             }
         }
         return beanInfo;
