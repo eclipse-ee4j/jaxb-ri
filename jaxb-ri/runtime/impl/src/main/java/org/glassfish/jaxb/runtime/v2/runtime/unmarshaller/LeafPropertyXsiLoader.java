@@ -75,6 +75,13 @@ public final class LeafPropertyXsiLoader extends Loader {
                 return defaultLoader;
             }
 
+            // the named type is not derived from the declared one, so the value it produces
+            // could never be assigned to the property; a primitive property is already
+            // excluded by SingleElementLeafProperty for the same reason
+            if (!acc.getValueType().isAssignableFrom(cbii.jaxbType)) {
+                return defaultLoader;
+            }
+
             return new LeafPropertyLoader(
                     new TransducedAccessor.CompositeTransducedAccessorImpl(
                             state.getContext().getJAXBContext(),
